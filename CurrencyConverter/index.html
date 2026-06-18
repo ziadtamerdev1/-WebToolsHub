@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Converter</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .back-btn-wrapper { text-align: center; margin-bottom: 20px; width: 100%; }
+        .back-btn { display: inline-block; text-decoration: none; color: #645bff; font-weight: 600; font-size: 1rem; padding: 8px 20px; border-radius: 30px; background: #f0f0ff; transition: 0.2s; }
+        .back-btn:hover { background: #645bff; color: #fff; transform: translateX(-3px); }
+        .container { background: white; padding: 35px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 520px; width: 100%; text-align: center; }
+        h1 { font-size: 2.2rem; color: #2c3e50; margin-bottom: 5px; font-weight: 700; }
+        .sub-head { color: #7f8c8d; margin-bottom: 25px; font-size: 0.95rem; }
+        .row { margin: 15px 0; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: center; }
+        select, input { padding: 14px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 16px; outline: none; transition: 0.2s; background: #fafbfc; }
+        select:focus, input:focus { border-color: #645bff; box-shadow: 0 0 0 4px rgba(100,91,255,0.1); }
+        input { width: 120px; }
+        .result { font-size: 28px; font-weight: 700; color: #27ae60; margin: 20px 0; }
+        button { padding: 14px 40px; background: #f39c12; color: white; border: none; border-radius: 50px; font-weight: 700; font-size: 1.05rem; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #d68910; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(243,156,18,0.3); }
+        .rate { color: #7f8c8d; font-size: 0.9rem; margin-top: 8px; }
+        .error { color: #e74c3c; }
+        .loading { color: #3498db; }
+        @media (max-width: 600px) { .container { padding: 25px 18px; } h1 { font-size: 1.7rem; } .row { flex-direction: column; gap: 8px; } input { width: 100%; } select { width: 100%; } .result { font-size: 24px; } .back-btn { font-size: 0.9rem; padding: 6px 16px; } }
+        @media (max-width: 400px) { .container { padding: 18px 12px; } h1 { font-size: 1.4rem; } .result { font-size: 20px; } }
+    </style>
+</head>
+<body>
+    <div class="back-btn-wrapper"><a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a></div>
+    <div class="container">
+        <h1 id="title">💰 Currency Converter</h1>
+        <p class="sub-head" id="subtitle">Convert between currencies with live rates</p>
+        <div class="row">
+            <input type="number" id="amount" value="1" step="0.01">
+            <select id="fromCurrency">
+                <option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option>
+                <option value="EGP" selected>EGP</option><option value="SAR">SAR</option><option value="AED">AED</option>
+            </select>
+            <span>➡️</span>
+            <select id="toCurrency">
+                <option value="USD" selected>USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option>
+                <option value="EGP">EGP</option><option value="SAR">SAR</option><option value="AED">AED</option>
+            </select>
+        </div>
+        <button id="convertBtn">Convert</button>
+        <div class="result" id="convertedResult">--</div>
+        <div class="rate" id="rateInfo">Fetching rates...</div>
+    </div>
+    <script>
+        const lang = localStorage.getItem('lang') || 'en';
+        const t = {
+            en: { back: '← Back to Home', title: '💰 Currency Converter', subtitle: 'Convert between currencies with live rates', convertBtn: 'Convert', sameCurrency: 'Same currency. Rate is 1:1', loading: '🔄 Loading rates...', error: '❌ Error fetching rates. Please try again.', rateFormat: (from, rate, to) => `1 ${from} = ${rate.toFixed(4)} ${to}` },
+            ar: { back: '← العودة للرئيسية', title: '💰 محول العملات', subtitle: 'حوّل بين العملات بأسعار حية', convertBtn: 'تحويل', sameCurrency: 'نفس العملة. السعر 1:1', loading: '🔄 جاري تحميل الأسعار...', error: '❌ خطأ في جلب الأسعار. حاول مرة أخرى.', rateFormat: (from, rate, to) => `1 ${from} = ${rate.toFixed(4)} ${to}` }
+        };
+        const langData = t[lang] || t.en;
+        document.getElementById('backBtn').textContent = langData.back;
+        document.getElementById('title').textContent = langData.title;
+        document.getElementById('subtitle').textContent = langData.subtitle;
+        document.getElementById('convertBtn').textContent = langData.convertBtn;
+        let currentRate = null, currentPair = null;
+        async function fetchRate(from, to) { try { const response = await fetch(`https://api.exchangerate-api.com/v4/latest/${from}`); if (!response.ok) throw new Error('API error'); const data = await response.json(); if (data.rates && data.rates[to]) return data.rates[to]; return null; } catch(e) { return null; } }
+        async function convertCurrency() {
+            const from = document.getElementById('fromCurrency').value, to = document.getElementById('toCurrency').value, amount = parseFloat(document.getElementById('amount').value) || 0;
+            const resultDiv = document.getElementById('convertedResult'), rateDiv = document.getElementById('rateInfo');
+            if (from === to) { resultDiv.textContent = amount.toFixed(2); rateDiv.textContent = langData.sameCurrency; return; }
+            rateDiv.textContent = langData.loading; rateDiv.className = 'rate loading';
+            const rate = await fetchRate(from, to);
+            if (!rate) { rateDiv.textContent = langData.error; rateDiv.className = 'rate error'; resultDiv.textContent = '--'; return; }
+            currentRate = rate; currentPair = { from, to };
+            rateDiv.textContent = langData.rateFormat(from, rate, to); rateDiv.className = 'rate';
+            resultDiv.textContent = `${(amount * rate).toFixed(2)} ${to}`;
+        }
+        document.getElementById('convertBtn').addEventListener('click', convertCurrency);
+        window.onload = async () => { document.getElementById('rateInfo').textContent = '🔄 Loading default rates...'; await convertCurrency(); };
+        document.getElementById('amount').addEventListener('input', convertCurrency);
+        document.getElementById('fromCurrency').addEventListener('change', convertCurrency);
+        document.getElementById('toCurrency').addEventListener('change', convertCurrency);
+    </script>
+</body>
+</html>

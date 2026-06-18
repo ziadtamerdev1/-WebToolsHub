@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Notes - WebTools Hub</title>
+
+    <style>
+        /* ===== RESET & GLOBAL ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* ===== زر الرجوع (في المنتصف) ===== */
+        .back-btn-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .back-link {
+            display: inline-block;
+            text-decoration: none;
+            color: #645bff;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: #f0f0ff;
+            transition: 0.2s;
+        }
+
+        .back-link:hover {
+            background: #645bff;
+            color: #fff;
+            transform: translateX(-3px);
+        }
+
+        /* ===== الحاوية ===== */
+        .notes-container {
+            background: white;
+            width: 100%;
+            max-width: 700px;
+            padding: 30px 28px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .sub-head {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ===== منطقة النص ===== */
+        #note-area {
+            width: 100%;
+            height: 380px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-family: inherit;
+            line-height: 1.8;
+            outline: none;
+            resize: vertical;
+            transition: 0.3s;
+            background: #fff9e6;
+            /* لون ورقة ملاحظات دافئ */
+            color: #2c3e50;
+        }
+
+        #note-area:focus {
+            border-color: #645bff;
+            box-shadow: 0 0 0 4px rgba(100, 91, 255, 0.1);
+            background: #fffcf0;
+        }
+
+        #note-area::placeholder {
+            color: #b0b0b0;
+        }
+
+        /* ===== حالة الحفظ ===== */
+        .status {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #27ae60;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            min-height: 24px;
+        }
+
+        .status.visible {
+            opacity: 1;
+        }
+
+        .status.error {
+            color: #e74c3c;
+        }
+
+        .status.saving {
+            color: #f39c12;
+        }
+
+        /* ===== الأزرار ===== */
+        .btn-group {
+            margin-top: 18px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        #clear-btn {
+            padding: 14px 32px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: 0.3s;
+            min-width: 140px;
+        }
+
+        #clear-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        #clear-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+            .notes-container {
+                padding: 20px 16px;
+                border-radius: 16px;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+            .sub-head {
+                font-size: 0.85rem;
+            }
+
+            #note-area {
+                height: 280px;
+                padding: 16px;
+                font-size: 1rem;
+                border-radius: 12px;
+            }
+
+            .status {
+                font-size: 0.8rem;
+            }
+
+            .btn-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+            #clear-btn {
+                padding: 16px;
+                font-size: 1rem;
+                width: 100%;
+                min-width: unset;
+                border-radius: 12px;
+            }
+
+            .back-link {
+                font-size: 0.9rem;
+                padding: 6px 16px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .notes-container {
+                padding: 16px 12px;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+            #note-area {
+                height: 220px;
+                padding: 14px;
+                font-size: 0.95rem;
+            }
+            #clear-btn {
+                padding: 14px;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- زر الرجوع في المنتصف -->
+    <div class="back-btn-wrapper">
+        <a href="../index.html" class="back-link" id="backLink">← Back to Hub</a>
+    </div>
+
+    <div class="notes-container">
+        <h1 id="title">📝 Quick Notes</h1>
+        <p class="sub-head" id="subtitle">Your notes are saved automatically as you type.</p>
+
+        <textarea id="note-area" placeholder="Start typing your thoughts here..."></textarea>
+
+        <div class="status" id="status-msg">All changes saved</div>
+
+        <div class="btn-group">
+            <button id="clear-btn">🗑️ Clear All</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== الترجمة =====
+        const lang = localStorage.getItem('lang') || 'en';
+
+        const translations = {
+            en: {
+                back: '← Back to Hub',
+                title: '📝 Quick Notes',
+                subtitle: 'Your notes are saved automatically as you type.',
+                placeholder: 'Start typing your thoughts here...',
+                statusSaved: '✅ All changes saved',
+                statusSaving: '💾 Saving...',
+                statusLoaded: '📄 Notes loaded',
+                statusError: '❌ Error saving note',
+                statusCleared: '🗑️ Notes cleared',
+                clearConfirm: 'Are you sure you want to delete all your notes?',
+                clearBtn: '🗑️ Clear All'
+            },
+            ar: {
+                back: '← العودة للرئيسية',
+                title: '📝 ملاحظات سريعة',
+                subtitle: 'يتم حفظ ملاحظاتك تلقائياً أثناء الكتابة.',
+                placeholder: 'ابدأ بكتابة أفكارك هنا...',
+                statusSaved: '✅ تم حفظ جميع التغييرات',
+                statusSaving: '💾 جاري الحفظ...',
+                statusLoaded: '📄 تم تحميل الملاحظات',
+                statusError: '❌ خطأ في حفظ الملاحظة',
+                statusCleared: '🗑️ تم مسح الملاحظات',
+                clearConfirm: 'هل أنت متأكد من حذف جميع ملاحظاتك؟',
+                clearBtn: '🗑️ مسح الكل'
+            }
+        };
+
+        const t = translations[lang] || translations.en;
+
+        // تطبيق الترجمة على العناصر الثابتة
+        document.getElementById('backLink').textContent = t.back;
+        document.getElementById('title').textContent = t.title;
+        document.getElementById('subtitle').textContent = t.subtitle;
+        document.getElementById('note-area').placeholder = t.placeholder;
+        document.getElementById('clear-btn').textContent = t.clearBtn;
+
+        // ===== عناصر DOM =====
+        const noteArea = document.getElementById('note-area');
+        const statusMsg = document.getElementById('status-msg');
+
+        let saveTimeout = null;
+        let lastSavedContent = '';
+
+        // ===== عرض رسالة الحالة =====
+        function setStatus(message, type = '') {
+            statusMsg.textContent = message;
+            statusMsg.className = 'status visible';
+            if (type) statusMsg.classList.add(type);
+
+            // إخفاء الرسالة بعد 2 ثانية (إلا إذا كانت خطأ)
+            if (type !== 'error') {
+                clearTimeout(window.statusTimeout);
+                window.statusTimeout = setTimeout(() => {
+                    statusMsg.classList.remove('visible');
+                }, 2000);
+            }
+        }
+
+        // ===== تحميل الملاحظات من localStorage =====
+        function loadNotes() {
+            const saved = localStorage.getItem('quickNotes');
+            if (saved !== null && saved !== '') {
+                noteArea.value = saved;
+                lastSavedContent = saved;
+                setStatus(t.statusLoaded);
+            } else {
+                noteArea.value = '';
+                lastSavedContent = '';
+                setStatus(t.statusSaved);
+            }
+        }
+
+        // ===== حفظ الملاحظات في localStorage =====
+        function saveNotes() {
+            const content = noteArea.value;
+            if (content === lastSavedContent) {
+                // مفيش تغيير، نرجع من غير حفظ
+                return;
+            }
+
+            try {
+                localStorage.setItem('quickNotes', content);
+                lastSavedContent = content;
+                setStatus(t.statusSaved);
+            } catch (e) {
+                setStatus(t.statusError, 'error');
+                console.error('Error saving notes:', e);
+            }
+        }
+
+        // ===== معالج الكتابة مع تأخير (debounce) =====
+        noteArea.addEventListener('input', () => {
+            setStatus(t.statusSaving, 'saving');
+
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                saveNotes();
+            }, 800); // حفظ بعد 0.8 ثانية من توقف الكتابة
+        });
+
+        // ===== زر مسح الكل =====
+        document.getElementById('clear-btn').addEventListener('click', () => {
+            if (confirm(t.clearConfirm)) {
+                noteArea.value = '';
+                lastSavedContent = '';
+                localStorage.removeItem('quickNotes');
+                setStatus(t.statusCleared);
+                // التركيز على حقل النص
+                noteArea.focus();
+            }
+        });
+
+        // ===== حفظ عند إغلاق الصفحة (لضمان عدم فقدان البيانات) =====
+        window.addEventListener('beforeunload', () => {
+            const content = noteArea.value;
+            if (content !== lastSavedContent) {
+                try {
+                    localStorage.setItem('quickNotes', content);
+                } catch (e) {
+                    // تجاهل الأخطاء عند الإغلاق
+                }
+            }
+        });
+
+        // ===== تحميل الملاحظات عند بدء التشغيل =====
+        loadNotes();
+    </script>
+</body>
+</html>

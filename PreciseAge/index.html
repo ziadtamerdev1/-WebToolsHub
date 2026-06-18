@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Precise Age Calculator</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 500px; width: 100%; text-align: center; }
+        h1 { color: #2c3e50; }
+        input { padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 16px; width: 200px; margin: 10px; }
+        button { padding: 12px 40px; background: #e74c3c; color: white; border: none; border-radius: 50px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #c0392b; }
+        .details { margin-top: 20px; background: #f8f9fa; padding: 20px; border-radius: 15px; }
+        .details p { font-size: 18px; margin: 5px 0; color: #2c3e50; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧓 Precise Age</h1>
+        <p>Enter your birthdate</p>
+        <input type="date" id="birthDate">
+        <br><br>
+        <button onclick="calculateAge()">Calculate</button>
+        <div class="details" id="result">
+            <p>Age: -- years</p>
+            <p>-- days old</p>
+            <p>-- hours old</p>
+            <p>-- minutes old</p>
+        </div>
+    </div>
+    <script>
+        function calculateAge() {
+            const birth = new Date(document.getElementById('birthDate').value);
+            if(isNaN(birth)) { alert('Please select a valid date'); return; }
+            const now = new Date();
+            const diff = now - birth;
+            const msInYear = 1000 * 60 * 60 * 24 * 365.25;
+            const years = Math.floor(diff / msInYear);
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor(diff / (1000 * 60));
+            document.getElementById('result').innerHTML = `
+                <p>🎂 Age: ${years} years</p>
+                <p>📅 ${days} days old</p>
+                <p>⏰ ${hours} hours old</p>
+                <p>⏱️ ${minutes} minutes old</p>
+            `;
+        }
+        window.onload = () => {
+            const d = new Date();
+            d.setFullYear(d.getFullYear() - 25);
+            document.getElementById('birthDate').value = d.toISOString().split('T')[0];
+            calculateAge();
+        }
+    </script>
+</body>
+</html>

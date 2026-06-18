@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screen Checker - WebTools Hub</title>
+
+    <style>
+        /* ===== RESET & GLOBAL ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* ===== زر الرجوع (في المنتصف) ===== */
+        .back-btn-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .back-link {
+            display: inline-block;
+            text-decoration: none;
+            color: #645bff;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: #f0f0ff;
+            transition: 0.2s;
+        }
+
+        .back-link:hover {
+            background: #645bff;
+            color: #fff;
+            transform: translateX(-3px);
+        }
+
+        /* ===== الحاوية ===== */
+        .container {
+            background: white;
+            padding: 40px 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .sub-head {
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ===== زر البدء ===== */
+        .btn-start {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.2rem;
+            transition: 0.3s;
+            width: 100%;
+            max-width: 280px;
+            letter-spacing: 1px;
+        }
+
+        .btn-start:hover {
+            background: #c0392b;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.35);
+        }
+
+        .btn-start:active {
+            transform: scale(0.97);
+        }
+
+        /* ===== المنطقة الممتلئة ===== */
+        #testArea {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 999999;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .info-overlay {
+            position: absolute;
+            bottom: 40px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: rgba(128, 128, 128, 0.6);
+            font-size: 0.9rem;
+            pointer-events: none;
+            font-weight: 500;
+            text-shadow: 0 1px 4px rgba(255, 255, 255, 0.5);
+        }
+
+        .color-indicator {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+            font-family: 'Courier New', monospace;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+            .container {
+                padding: 28px 20px;
+                border-radius: 16px;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+            .sub-head {
+                font-size: 0.85rem;
+            }
+
+            .btn-start {
+                padding: 16px 30px;
+                font-size: 1.1rem;
+                max-width: 100%;
+                border-radius: 12px;
+            }
+
+            .back-link {
+                font-size: 0.9rem;
+                padding: 6px 16px;
+            }
+
+            .info-overlay {
+                font-size: 0.75rem;
+                bottom: 25px;
+            }
+
+            .color-indicator {
+                top: 20px;
+                right: 20px;
+                font-size: 0.7rem;
+                padding: 6px 12px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .container {
+                padding: 20px 14px;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+            .btn-start {
+                padding: 14px 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- زر الرجوع في المنتصف -->
+    <div class="back-btn-wrapper">
+        <a href="../index.html" class="back-link" id="backLink">← Back to Tools</a>
+    </div>
+
+    <div class="container">
+        <h1 id="title">🖥️ Screen Tester</h1>
+        <p class="sub-head" id="subtitle">This tool helps you find dead pixels by displaying solid colors in fullscreen.</p>
+        <button class="btn-start" id="startBtn">▶ Start Test</button>
+    </div>
+
+    <!-- منطقة الاختبار (تظهر بملء الشاشة) -->
+    <div id="testArea">
+        <div class="color-indicator" id="colorIndicator">#FFFFFF</div>
+        <div class="info-overlay" id="infoOverlay">Click to change color · ESC to exit</div>
+    </div>
+
+    <script>
+        // ===== الترجمة =====
+        const lang = localStorage.getItem('lang') || 'en';
+
+        const translations = {
+            en: {
+                back: '← Back to Tools',
+                title: '🖥️ Screen Tester',
+                subtitle: 'This tool helps you find dead pixels by displaying solid colors in fullscreen.',
+                startBtn: '▶ Start Test',
+                info: 'Click to change color · ESC to exit',
+                color: 'Color: '
+            },
+            ar: {
+                back: '← العودة للأدوات',
+                title: '🖥️ اختبار الشاشة',
+                subtitle: 'هذه الأداة تساعدك في العثور على البيكسلات الميتة عن طريق عرض ألوان صافية في وضع ملء الشاشة.',
+                startBtn: '▶ بدء الاختبار',
+                info: 'انقر لتغيير اللون · ESC للخروج',
+                color: 'اللون: '
+            }
+        };
+
+        const t = translations[lang] || translations.en;
+
+        document.getElementById('backLink').textContent = t.back;
+        document.getElementById('title').textContent = t.title;
+        document.getElementById('subtitle').textContent = t.subtitle;
+        document.getElementById('startBtn').textContent = t.startBtn;
+        document.getElementById('infoOverlay').textContent = t.info;
+
+        // ===== جافا سكريبت (الوظائف الأساسية) =====
+        const colors = [
+            '#FFFFFF', // أبيض
+            '#000000', // أسود
+            '#FF0000', // أحمر
+            '#00FF00', // أخضر
+            '#0000FF', // أزرق
+            '#FFFF00', // أصفر
+            '#FF00FF', // أرجواني
+            '#00FFFF', // سماوي
+            '#FF8C00', // برتقالي
+            '#8B008B'  // بنفسجي غامق
+        ];
+
+        const colorNames = {
+            en: ['White', 'Black', 'Red', 'Green', 'Blue', 'Yellow', 'Magenta', 'Cyan', 'Orange', 'Purple'],
+            ar: ['أبيض', 'أسود', 'أحمر', 'أخضر', 'أزرق', 'أصفر', 'أرجواني', 'سماوي', 'برتقالي', 'بنفسجي']
+        };
+
+        let currentIndex = 0;
+        const startBtn = document.getElementById('startBtn');
+        const testArea = document.getElementById('testArea');
+        const colorIndicator = document.getElementById('colorIndicator');
+
+        function updateColorDisplay() {
+            const color = colors[currentIndex];
+            testArea.style.backgroundColor = color;
+            // عرض اسم اللون باللغة المختارة + الكود
+            const name = colorNames[lang] ? colorNames[lang][currentIndex] : colorNames.en[currentIndex];
+            colorIndicator.textContent = `${t.color} ${name} (${color})`;
+        }
+
+        function enterTestMode() {
+            testArea.style.display = 'block';
+            currentIndex = 0;
+            updateColorDisplay();
+
+            // محاولة الدخول في وضع ملء الشاشة
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen().catch(() => {});
+            } else if (elem.webkitRequestFullscreen) {
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) {
+                elem.msRequestFullscreen();
+            }
+        }
+
+        function exitTestMode() {
+            testArea.style.display = 'none';
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            } else if (document.msExitFullscreen) {
+                document.msExitFullscreen();
+            }
+        }
+
+        // ===== الأحداث =====
+        startBtn.onclick = enterTestMode;
+
+        // النقر على منطقة الاختبار يغير اللون
+        testArea.onclick = function() {
+            currentIndex = (currentIndex + 1) % colors.length;
+            updateColorDisplay();
+        };
+
+        // الخروج من وضع ملء الشاشة يرجع للواجهة
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && testArea.style.display === 'block') {
+                testArea.style.display = 'none';
+            }
+        });
+
+        // دعم ESC (يتم التعامل معه تلقائياً بواسطة المتصفح للخروج من Fullscreen)
+        // لكن نضيف دعم للخروج من الوضع بدون Fullscreen
+        document.addEventListener('keydown', (e) => {
+            if (testArea.style.display === 'block') {
+                // مسافة للتبديل
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    currentIndex = (currentIndex + 1) % colors.length;
+                    updateColorDisplay();
+                }
+                // ESC للخروج (إذا لم يكن في Fullscreen)
+                if (e.key === 'Escape' && !document.fullscreenElement) {
+                    exitTestMode();
+                }
+            }
+        });
+
+        // الاستماع لتغيير fullscreen من طرق أخرى
+        document.addEventListener('webkitfullscreenchange', () => {
+            if (!document.webkitFullscreenElement && testArea.style.display === 'block') {
+                testArea.style.display = 'none';
+            }
+        });
+        document.addEventListener('msfullscreenchange', () => {
+            if (!document.msFullscreenElement && testArea.style.display === 'block') {
+                testArea.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

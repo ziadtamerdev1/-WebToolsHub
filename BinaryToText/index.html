@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binary to Text - WebTools</title>
+
+    <style>
+        /* ===== RESET & GLOBAL ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* ===== زر الرجوع (في المنتصف) ===== */
+        .back-btn-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .back-btn {
+            display: inline-block;
+            text-decoration: none;
+            color: #645bff;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: #f0f0ff;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #645bff;
+            color: #fff;
+            transform: translateX(-3px);
+        }
+
+        /* ===== الحاوية ===== */
+        .container {
+            background: white;
+            padding: 35px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            max-width: 650px;
+            width: 100%;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .sub-head {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ===== حقول النص ===== */
+        textarea {
+            width: 100%;
+            padding: 16px 18px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 14px;
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+            background: #fafbfc;
+            transition: border 0.2s, box-shadow 0.2s;
+            outline: none;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            min-height: 100px;
+        }
+
+        textarea:focus {
+            border-color: #645bff;
+            box-shadow: 0 0 0 4px rgba(100, 91, 255, 0.1);
+            background: #fff;
+        }
+
+        textarea[readonly] {
+            background: #f1f3f5;
+            cursor: default;
+        }
+
+        /* ===== عنوان المخرجات ===== */
+        .result-box p {
+            font-weight: 600;
+            color: #34495e;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        /* ===== زر التحويل ===== */
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 5px;
+            flex-wrap: wrap;
+        }
+
+        #convertBtn {
+            flex: 2;
+            padding: 14px;
+            background: #645bff;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 0.5px;
+            min-width: 140px;
+        }
+
+        #convertBtn:hover {
+            background: #4a42d4;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(100, 91, 255, 0.3);
+        }
+
+        #convertBtn:active {
+            transform: scale(0.97);
+        }
+
+        #copyBtn {
+            flex: 1;
+            padding: 14px;
+            background: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: 0.3s;
+            min-width: 100px;
+        }
+
+        #copyBtn:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        #copyBtn:active {
+            transform: scale(0.97);
+        }
+
+        #copyBtn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+            .container {
+                padding: 25px 18px;
+                border-radius: 16px;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+            .sub-head {
+                font-size: 0.85rem;
+            }
+
+            textarea {
+                padding: 14px;
+                font-size: 16px;
+                border-radius: 12px;
+                min-height: 90px;
+            }
+
+            .btn-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+            #convertBtn,
+            #copyBtn {
+                padding: 16px;
+                font-size: 1rem;
+                border-radius: 12px;
+                width: 100%;
+                min-width: unset;
+            }
+
+            .back-btn {
+                font-size: 0.9rem;
+                padding: 6px 16px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .container {
+                padding: 18px 12px;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+            textarea {
+                padding: 12px;
+                font-size: 15px;
+                min-height: 80px;
+                border-radius: 10px;
+            }
+            #convertBtn,
+            #copyBtn {
+                padding: 14px;
+                font-size: 0.95rem;
+                border-radius: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- زر الرجوع في المنتصف -->
+    <div class="back-btn-wrapper">
+        <a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a>
+    </div>
+
+    <div class="container">
+        <h1 id="title">🔄 Binary to Text</h1>
+        <p class="sub-head" id="subtitle">Convert binary code back to readable text</p>
+
+        <textarea id="binaryInput" placeholder="Enter binary (e.g., 01001000 01101001)..."></textarea>
+
+        <div class="result-box">
+            <p id="outputLabel">📋 Text Output:</p>
+            <textarea id="textOutput" readonly></textarea>
+        </div>
+
+        <div class="btn-group">
+            <button id="convertBtn">🔄 Convert to Text</button>
+            <button id="copyBtn" disabled>📋 Copy</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== الترجمة =====
+        const lang = localStorage.getItem('lang') || 'en';
+
+        const translations = {
+            en: {
+                back: '← Back to Home',
+                title: '🔄 Binary to Text',
+                subtitle: 'Convert binary code back to readable text',
+                placeholder: 'Enter binary (e.g., 01001000 01101001)...',
+                outputLabel: '📋 Text Output:',
+                convertBtn: '🔄 Convert to Text',
+                copyBtn: '📋 Copy',
+                copied: '✅ Text copied to clipboard!',
+                error: '⚠️ Invalid binary format. Please use 0s and 1s separated by spaces.',
+                empty: 'Please enter binary code to convert.'
+            },
+            ar: {
+                back: '← العودة للرئيسية',
+                title: '🔄 ثنائي إلى نص',
+                subtitle: 'حوّل الكود الثنائي إلى نص readable',
+                placeholder: 'أدخل الثنائي (مثال: 01001000 01101001)...',
+                outputLabel: '📋 النص الناتج:',
+                convertBtn: '🔄 تحويل إلى نص',
+                copyBtn: '📋 نسخ',
+                copied: '✅ تم نسخ النص إلى الحافظة!',
+                error: '⚠️ صيغة ثنائية غير صحيحة. استخدم 0 و 1 مفصولة بمسافات.',
+                empty: 'الرجاء إدخال كود ثنائي للتحويل.'
+            }
+        };
+
+        const t = translations[lang] || translations.en;
+
+        // تطبيق الترجمة على العناصر الثابتة
+        document.getElementById('backBtn').textContent = t.back;
+        document.getElementById('title').textContent = t.title;
+        document.getElementById('subtitle').textContent = t.subtitle;
+        document.getElementById('binaryInput').placeholder = t.placeholder;
+        document.getElementById('outputLabel').textContent = t.outputLabel;
+        document.getElementById('convertBtn').textContent = t.convertBtn;
+        document.getElementById('copyBtn').textContent = t.copyBtn;
+
+        // ===== عناصر DOM =====
+        const binaryInput = document.getElementById('binaryInput');
+        const textOutput = document.getElementById('textOutput');
+        const convertBtn = document.getElementById('convertBtn');
+        const copyBtn = document.getElementById('copyBtn');
+
+        // ===== التحويل =====
+        function convertBinaryToText() {
+            const binary = binaryInput.value.trim();
+
+            if (binary === '') {
+                textOutput.value = '';
+                copyBtn.disabled = true;
+                return;
+            }
+
+            // تقسيم المدخلات (تدعم المسافات والفواصل)
+            const parts = binary.split(/[\s,]+/).filter(b => b !== '');
+            let result = '';
+
+            for (const part of parts) {
+                // التحقق من صحة الثنائي (فقط 0 و 1)
+                if (!/^[01]+$/.test(part)) {
+                    textOutput.value = t.error;
+                    copyBtn.disabled = true;
+                    return;
+                }
+
+                // تحويل الثنائي إلى رقم ثم إلى حرف
+                const charCode = parseInt(part, 2);
+                if (isNaN(charCode) || charCode < 0 || charCode > 65535) {
+                    textOutput.value = t.error;
+                    copyBtn.disabled = true;
+                    return;
+                }
+
+                result += String.fromCharCode(charCode);
+            }
+
+            textOutput.value = result;
+            copyBtn.disabled = (result === '');
+        }
+
+        // ===== النسخ =====
+        function copyResult() {
+            const text = textOutput.value;
+            if (!text) return;
+
+            try {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert(t.copied);
+                });
+            } catch (e) {
+                // Fallback
+                textOutput.select();
+                document.execCommand('copy');
+                alert(t.copied);
+                textOutput.setSelectionRange(0, 0);
+            }
+        }
+
+        // ===== الأحداث =====
+        convertBtn.addEventListener('click', convertBinaryToText);
+
+        copyBtn.addEventListener('click', copyResult);
+
+        // التحويل التلقائي عند الكتابة مع تأخير (debounce)
+        let timeoutId;
+        binaryInput.addEventListener('input', () => {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => {
+                convertBinaryToText();
+            }, 500);
+        });
+
+        // تحويل عند الضغط على Enter
+        binaryInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                convertBinaryToText();
+            }
+        });
+
+        // ===== تحويل عند التحميل إذا كان هناك نص افتراضي =====
+        window.addEventListener('DOMContentLoaded', () => {
+            binaryInput.value = '01001000 01101001';
+            convertBinaryToText();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Days Between Dates</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .back-btn-wrapper { text-align: center; margin-bottom: 20px; width: 100%; }
+        .back-btn { display: inline-block; text-decoration: none; color: #645bff; font-weight: 600; font-size: 1rem; padding: 8px 20px; border-radius: 30px; background: #f0f0ff; transition: 0.2s; }
+        .back-btn:hover { background: #645bff; color: #fff; transform: translateX(-3px); }
+        .container { background: white; padding: 35px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 500px; width: 100%; text-align: center; }
+        h1 { font-size: 2.2rem; color: #2c3e50; margin-bottom: 5px; font-weight: 700; }
+        .sub-head { color: #7f8c8d; margin-bottom: 25px; font-size: 0.95rem; }
+        .row { margin: 20px 0; }
+        .row label { display: block; font-weight: 600; color: #34495e; margin-bottom: 6px; }
+        .row input { padding: 14px 16px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 16px; width: 200px; outline: none; transition: 0.2s; background: #fafbfc; }
+        .row input:focus { border-color: #645bff; box-shadow: 0 0 0 4px rgba(100,91,255,0.1); }
+        .result { font-size: 40px; font-weight: 700; color: #645bff; margin: 20px 0; font-family: 'Courier New', monospace; }
+        button { padding: 14px 40px; background: #8e44ad; color: white; border: none; border-radius: 50px; font-weight: 700; font-size: 1.05rem; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #732d91; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(142,68,173,0.3); }
+        @media (max-width: 600px) { .container { padding: 25px 18px; } h1 { font-size: 1.7rem; } .row input { width: 160px; } .result { font-size: 32px; } .back-btn { font-size: 0.9rem; padding: 6px 16px; } }
+        @media (max-width: 400px) { .container { padding: 18px 12px; } h1 { font-size: 1.4rem; } .row input { width: 140px; } .result { font-size: 28px; } }
+    </style>
+</head>
+<body>
+    <div class="back-btn-wrapper"><a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a></div>
+    <div class="container">
+        <h1 id="title">📅 Days Between</h1>
+        <p class="sub-head" id="subtitle">Calculate the number of days between two dates</p>
+        <div class="row"><label id="labelStart">Start Date</label><input type="date" id="startDate"></div>
+        <div class="row"><label id="labelEnd">End Date</label><input type="date" id="endDate"></div>
+        <button id="calcBtn">Calculate</button>
+        <div class="result" id="result">0 Days</div>
+    </div>
+    <script>
+        const lang = localStorage.getItem('lang') || 'en';
+        const t = {
+            en: { back: '← Back to Home', title: '📅 Days Between', subtitle: 'Calculate the number of days between two dates', labelStart: 'Start Date', labelEnd: 'End Date', calcBtn: 'Calculate', invalid: 'Invalid Date', suffix: 'Days' },
+            ar: { back: '← العودة للرئيسية', title: '📅 الفرق بين تاريخين', subtitle: 'احسب عدد الأيام بين تاريخين', labelStart: 'تاريخ البداية', labelEnd: 'تاريخ النهاية', calcBtn: 'احسب', invalid: 'تاريخ غير صالح', suffix: 'يوم' }
+        };
+        const langData = t[lang] || t.en;
+        document.getElementById('backBtn').textContent = langData.back;
+        document.getElementById('title').textContent = langData.title;
+        document.getElementById('subtitle').textContent = langData.subtitle;
+        document.getElementById('labelStart').textContent = langData.labelStart;
+        document.getElementById('labelEnd').textContent = langData.labelEnd;
+        document.getElementById('calcBtn').textContent = langData.calcBtn;
+        function calculateDays() { const start = new Date(document.getElementById('startDate').value); const end = new Date(document.getElementById('endDate').value); if(isNaN(start) || isNaN(end)) { document.getElementById('result').textContent = langData.invalid; return; } const diff = Math.abs(end - start); const days = Math.ceil(diff / (1000 * 60 * 60 * 24)); document.getElementById('result').textContent = days + ' ' + langData.suffix; }
+        document.getElementById('calcBtn').addEventListener('click', calculateDays);
+        window.onload = () => { const today = new Date().toISOString().split('T')[0]; document.getElementById('startDate').value = today; const future = new Date(); future.setDate(future.getDate() + 30); document.getElementById('endDate').value = future.toISOString().split('T')[0]; calculateDays(); };
+    </script>
+</body>
+</html>

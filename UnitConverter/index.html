@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit Converter - WebTools</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .back-btn-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .back-btn {
+            display: inline-block;
+            text-decoration: none;
+            color: #645bff;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: #f0f0ff;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #645bff;
+            color: #fff;
+            transform: translateX(-3px);
+        }
+
+        .container {
+            background: white;
+            padding: 35px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .sub-head {
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-size: 1rem;
+        }
+
+        .converter-box {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0 25px 0;
+            align-items: stretch;
+        }
+
+        .input-group {
+            flex: 1;
+            text-align: left;
+            min-width: 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #34495e;
+            font-size: 0.95rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: #fafbfc;
+            transition: border 0.2s, box-shadow 0.2s;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .input-group input:focus {
+            border-color: #645bff;
+            outline: none;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(100, 91, 255, 0.1);
+        }
+
+        .input-group input::placeholder {
+            color: #b0b0b0;
+            font-weight: 400;
+        }
+
+        button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1.1rem;
+            font-weight: 700;
+            transition: 0.3s;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .container { padding: 25px 18px; border-radius: 16px; }
+            h1 { font-size: 1.8rem; }
+            .sub-head { font-size: 0.9rem; }
+            .converter-box { flex-direction: column; gap: 18px; margin: 15px 0 20px 0; }
+            .input-group input { padding: 16px 14px; font-size: 16px; border-radius: 12px; }
+            .input-group label { font-size: 0.95rem; margin-bottom: 6px; }
+            button { padding: 16px 20px; font-size: 1.1rem; border-radius: 12px; }
+            .back-btn { font-size: 0.9rem; padding: 6px 16px; }
+        }
+
+        @media (max-width: 400px) {
+            .container { padding: 18px 12px; }
+            h1 { font-size: 1.5rem; }
+            .input-group input { padding: 14px 12px; font-size: 15px; }
+            button { padding: 14px 16px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="back-btn-wrapper">
+        <a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a>
+    </div>
+
+    <div class="container">
+        <h1 id="title">📏 Length Converter</h1>
+        <p class="sub-head" id="subtitle">Convert between Meters and Feet instantly</p>
+
+        <div class="converter-box">
+            <div class="input-group">
+                <label id="metersLabel">📐 Meters</label>
+                <input type="number" id="meters" placeholder="Enter meters" step="any">
+            </div>
+
+            <div class="input-group">
+                <label id="feetLabel">📏 Feet</label>
+                <input type="number" id="feet" placeholder="Enter feet" step="any">
+            </div>
+        </div>
+
+        <button id="clear">🔄 Reset All</button>
+    </div>
+
+    <script>
+        // ===== الترجمة =====
+        const lang = localStorage.getItem('lang') || 'en';
+
+        const translations = {
+            en: {
+                back: '← Back to Home',
+                title: '📏 Length Converter',
+                subtitle: 'Convert between Meters and Feet instantly',
+                metersLabel: '📐 Meters',
+                feetLabel: '📏 Feet',
+                metersPlaceholder: 'Enter meters',
+                feetPlaceholder: 'Enter feet',
+                resetBtn: '🔄 Reset All'
+            },
+            ar: {
+                back: '← العودة للرئيسية',
+                title: '📏 محول الطول',
+                subtitle: 'حوّل بين المتر والقدم فوراً',
+                metersLabel: '📐 المتر',
+                feetLabel: '📏 القدم',
+                metersPlaceholder: 'أدخل المتر',
+                feetPlaceholder: 'أدخل القدم',
+                resetBtn: '🔄 مسح الكل'
+            }
+        };
+
+        const t = translations[lang] || translations.en;
+
+        document.getElementById('backBtn').textContent = t.back;
+        document.getElementById('title').textContent = t.title;
+        document.getElementById('subtitle').textContent = t.subtitle;
+        document.getElementById('metersLabel').textContent = t.metersLabel;
+        document.getElementById('feetLabel').textContent = t.feetLabel;
+        document.getElementById('meters').placeholder = t.metersPlaceholder;
+        document.getElementById('feet').placeholder = t.feetPlaceholder;
+        document.getElementById('clear').textContent = t.resetBtn;
+
+        // ===== جافا سكريبت =====
+        const metersInput = document.getElementById('meters');
+        const feetInput = document.getElementById('feet');
+        const clearBtn = document.getElementById('clear');
+
+        const CONVERSION_RATE = 3.28084;
+
+        metersInput.addEventListener('input', () => {
+            const m = parseFloat(metersInput.value);
+            if (!isNaN(m) && m !== '') {
+                feetInput.value = (m * CONVERSION_RATE).toFixed(4);
+            } else {
+                feetInput.value = '';
+            }
+        });
+
+        feetInput.addEventListener('input', () => {
+            const f = parseFloat(feetInput.value);
+            if (!isNaN(f) && f !== '') {
+                metersInput.value = (f / CONVERSION_RATE).toFixed(4);
+            } else {
+                metersInput.value = '';
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            metersInput.value = '';
+            feetInput.value = '';
+            metersInput.focus();
+        });
+
+        [metersInput, feetInput].forEach(input => {
+            input.addEventListener('blur', () => {
+                if (input.value !== '' && isNaN(parseFloat(input.value))) {
+                    input.value = '';
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

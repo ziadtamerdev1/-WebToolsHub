@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Number Generator</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .back-btn-wrapper { text-align: center; margin-bottom: 20px; width: 100%; }
+        .back-btn { display: inline-block; text-decoration: none; color: #645bff; font-weight: 600; font-size: 1rem; padding: 8px 20px; border-radius: 30px; background: #f0f0ff; transition: 0.2s; }
+        .back-btn:hover { background: #645bff; color: #fff; transform: translateX(-3px); }
+        .container { background: white; padding: 40px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 420px; width: 100%; text-align: center; }
+        h1 { font-size: 2.2rem; color: #2c3e50; margin-bottom: 5px; font-weight: 700; }
+        .sub-head { color: #7f8c8d; margin-bottom: 25px; font-size: 0.95rem; }
+        .range { display: flex; gap: 20px; justify-content: center; margin: 20px 0; flex-wrap: wrap; }
+        .range label { font-weight: 600; color: #34495e; display: block; margin-bottom: 4px; }
+        .range input { width: 90px; padding: 12px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 18px; text-align: center; outline: none; transition: 0.2s; background: #fafbfc; }
+        .range input:focus { border-color: #645bff; box-shadow: 0 0 0 4px rgba(100,91,255,0.1); }
+        .result { font-size: 60px; font-weight: 700; color: #645bff; margin: 20px 0; font-family: 'Courier New', monospace; }
+        button { padding: 16px 50px; background: #2ecc71; color: white; border: none; border-radius: 50px; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #27ae60; transform: scale(1.04); box-shadow: 0 6px 20px rgba(46,204,113,0.3); }
+        @media (max-width: 600px) { .container { padding: 30px 18px; } h1 { font-size: 1.7rem; } .result { font-size: 48px; } .range input { width: 80px; padding: 10px; } button { padding: 14px 40px; font-size: 1rem; } .back-btn { font-size: 0.9rem; padding: 6px 16px; } }
+        @media (max-width: 400px) { .container { padding: 20px 12px; } h1 { font-size: 1.4rem; } .result { font-size: 40px; } }
+    </style>
+</head>
+<body>
+    <div class="back-btn-wrapper"><a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a></div>
+    <div class="container">
+        <h1 id="title">🎲 Random Number</h1>
+        <p class="sub-head" id="subtitle">Generate a random number within a range</p>
+        <div class="range">
+            <div><label id="minLabel">Min</label><input type="number" id="minVal" value="1"></div>
+            <div><label id="maxLabel">Max</label><input type="number" id="maxVal" value="100"></div>
+        </div>
+        <div class="result" id="result">?</div>
+        <button id="generateBtn">Generate</button>
+    </div>
+    <script>
+        const lang = localStorage.getItem('lang') || 'en';
+        const t = {
+            en: { back: '← Back to Home', title: '🎲 Random Number', subtitle: 'Generate a random number within a range', minLabel: 'Min', maxLabel: 'Max', generateBtn: 'Generate', alert: 'Min must be less than Max' },
+            ar: { back: '← العودة للرئيسية', title: '🎲 رقم عشوائي', subtitle: 'أنشئ رقمًا عشوائيًا ضمن نطاق', minLabel: 'الحد الأدنى', maxLabel: 'الحد الأقصى', generateBtn: 'إنشاء', alert: 'يجب أن يكون الحد الأدنى أقل من الحد الأقصى' }
+        };
+        const langData = t[lang] || t.en;
+        document.getElementById('backBtn').textContent = langData.back;
+        document.getElementById('title').textContent = langData.title;
+        document.getElementById('subtitle').textContent = langData.subtitle;
+        document.getElementById('minLabel').textContent = langData.minLabel;
+        document.getElementById('maxLabel').textContent = langData.maxLabel;
+        document.getElementById('generateBtn').textContent = langData.generateBtn;
+        function generate() { const min = parseInt(document.getElementById('minVal').value) || 0; const max = parseInt(document.getElementById('maxVal').value) || 100; if(min > max) { alert(langData.alert); return; } document.getElementById('result').textContent = Math.floor(Math.random() * (max - min + 1)) + min; }
+        document.getElementById('generateBtn').addEventListener('click', generate);
+        window.onload = generate;
+    </script>
+</body>
+</html>

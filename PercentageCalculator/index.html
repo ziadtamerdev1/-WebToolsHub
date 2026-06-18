@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Percentage Calculator</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .back-btn-wrapper { text-align: center; margin-bottom: 20px; width: 100%; }
+        .back-btn { display: inline-block; text-decoration: none; color: #645bff; font-weight: 600; font-size: 1rem; padding: 8px 20px; border-radius: 30px; background: #f0f0ff; transition: 0.2s; }
+        .back-btn:hover { background: #645bff; color: #fff; transform: translateX(-3px); }
+        .container { background: white; padding: 35px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 500px; width: 100%; text-align: center; }
+        h1 { font-size: 2.2rem; color: #2c3e50; margin-bottom: 5px; font-weight: 700; }
+        .sub-head { color: #7f8c8d; margin-bottom: 25px; font-size: 0.95rem; }
+        .group { margin: 20px 0; display: flex; flex-direction: column; gap: 15px; }
+        .row { display: flex; gap: 15px; align-items: center; justify-content: center; flex-wrap: wrap; }
+        .row label { font-weight: 600; color: #34495e; }
+        .row input { padding: 12px 14px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 16px; width: 130px; text-align: center; outline: none; transition: 0.2s; background: #fafbfc; }
+        .row input:focus { border-color: #645bff; box-shadow: 0 0 0 4px rgba(100,91,255,0.1); }
+        .result-box { background: #645bff; color: white; padding: 20px; border-radius: 16px; font-size: 24px; font-weight: 700; margin-top: 20px; }
+        button { padding: 14px 40px; background: #3498db; color: white; border: none; border-radius: 50px; font-weight: 700; font-size: 1.05rem; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #2980b9; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(52,152,219,0.3); }
+        @media (max-width: 600px) { .container { padding: 25px 18px; } h1 { font-size: 1.7rem; } .row input { width: 110px; } .result-box { font-size: 20px; } .back-btn { font-size: 0.9rem; padding: 6px 16px; } }
+        @media (max-width: 400px) { .container { padding: 18px 12px; } h1 { font-size: 1.4rem; } .row input { width: 100px; } }
+    </style>
+</head>
+<body>
+    <div class="back-btn-wrapper"><a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a></div>
+    <div class="container">
+        <h1 id="title">📊 Percentage Calculator</h1>
+        <p class="sub-head" id="subtitle">What is <strong>X</strong>% of <strong>Y</strong>?</p>
+        <div class="group">
+            <div class="row"><label id="labelX">X (Percentage):</label><input type="number" id="percent" value="20"></div>
+            <div class="row"><label id="labelY">Y (Total):</label><input type="number" id="total" value="200"></div>
+            <button id="calcBtn">Calculate</button>
+        </div>
+        <div class="result-box" id="result">Result: 40</div>
+    </div>
+    <script>
+        const lang = localStorage.getItem('lang') || 'en';
+        const t = {
+            en: { back: '← Back to Home', title: '📊 Percentage Calculator', subtitle: 'What is X% of Y?', labelX: 'X (Percentage):', labelY: 'Y (Total):', calcBtn: 'Calculate', resultPrefix: 'Result: ' },
+            ar: { back: '← العودة للرئيسية', title: '📊 حاسبة النسبة المئوية', subtitle: 'ما هو X% من Y؟', labelX: 'X (النسبة المئوية):', labelY: 'Y (الإجمالي):', calcBtn: 'احسب', resultPrefix: 'النتيجة: ' }
+        };
+        const langData = t[lang] || t.en;
+        document.getElementById('backBtn').textContent = langData.back;
+        document.getElementById('title').textContent = langData.title;
+        document.getElementById('subtitle').innerHTML = langData.subtitle;
+        document.getElementById('labelX').textContent = langData.labelX;
+        document.getElementById('labelY').textContent = langData.labelY;
+        document.getElementById('calcBtn').textContent = langData.calcBtn;
+        function calculate() { const p = parseFloat(document.getElementById('percent').value) || 0; const t = parseFloat(document.getElementById('total').value) || 0; document.getElementById('result').textContent = langData.resultPrefix + ((p / 100) * t); }
+        document.getElementById('calcBtn').addEventListener('click', calculate);
+        window.onload = calculate;
+    </script>
+</body>
+</html>

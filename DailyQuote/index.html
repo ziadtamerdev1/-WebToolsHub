@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Quote - WebTools Hub</title>
+
+    <!-- Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        /* ===== RESET & GLOBAL ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* ===== زر الرجوع (في المنتصف) ===== */
+        .back-btn-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .back-link {
+            display: inline-block;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.15);
+            transition: 0.2s;
+            backdrop-filter: blur(4px);
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+            transform: translateX(-3px);
+        }
+
+        /* ===== البطاقة ===== */
+        .quote-card {
+            background: white;
+            padding: 40px 35px;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 580px;
+            text-align: center;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        /* ===== أيقونة الاقتباس ===== */
+        .quote-icon {
+            font-size: 2.5rem;
+            color: #764ba2;
+            opacity: 0.25;
+            margin-bottom: 15px;
+        }
+
+        /* ===== نص الاقتباس ===== */
+        #quote-text {
+            font-size: 1.6rem;
+            line-height: 1.7;
+            color: #2c3e50;
+            margin-bottom: 18px;
+            font-style: italic;
+            min-height: 80px;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+
+        /* ===== اسم الكاتب ===== */
+        #quote-author {
+            font-size: 1.15rem;
+            color: #888;
+            margin-bottom: 30px;
+            font-weight: 400;
+            min-height: 30px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        #quote-author::before {
+            content: "— ";
+            color: #764ba2;
+        }
+
+        /* ===== الأزرار ===== */
+        .actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        #new-quote-btn {
+            background: #764ba2;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.05rem;
+            transition: 0.3s;
+            flex: 1;
+            min-width: 140px;
+            letter-spacing: 0.5px;
+        }
+
+        #new-quote-btn:hover {
+            background: #5a3980;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(118, 75, 162, 0.35);
+        }
+
+        #new-quote-btn:active {
+            transform: scale(0.97);
+        }
+
+        #copy-btn {
+            background: #f0f0f0;
+            border: none;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            cursor: pointer;
+            color: #764ba2;
+            font-size: 1.2rem;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        #copy-btn:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        #copy-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* ===== رسالة النسخ ===== */
+        .copy-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #2c3e50;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            opacity: 0;
+            transition: 0.4s ease;
+            pointer-events: none;
+            z-index: 999;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .copy-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+            .quote-card {
+                padding: 30px 20px;
+                border-radius: 20px;
+            }
+
+            .quote-icon {
+                font-size: 2rem;
+            }
+
+            #quote-text {
+                font-size: 1.3rem;
+                line-height: 1.6;
+                min-height: 60px;
+            }
+
+            #quote-author {
+                font-size: 1rem;
+                min-height: 25px;
+            }
+
+            .actions {
+                gap: 12px;
+            }
+
+            #new-quote-btn {
+                padding: 14px 24px;
+                font-size: 1rem;
+                min-width: 120px;
+                border-radius: 50px;
+            }
+
+            #copy-btn {
+                width: 48px;
+                height: 48px;
+                font-size: 1.1rem;
+            }
+
+            .back-link {
+                font-size: 0.9rem;
+                padding: 6px 16px;
+            }
+
+            .copy-toast {
+                font-size: 0.85rem;
+                padding: 10px 20px;
+                bottom: 20px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .quote-card {
+                padding: 22px 16px;
+                border-radius: 16px;
+            }
+
+            #quote-text {
+                font-size: 1.1rem;
+                min-height: 50px;
+            }
+
+            #quote-author {
+                font-size: 0.9rem;
+            }
+
+            #new-quote-btn {
+                padding: 12px 18px;
+                font-size: 0.9rem;
+                min-width: 100px;
+            }
+
+            #copy-btn {
+                width: 44px;
+                height: 44px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- زر الرجوع في المنتصف -->
+    <div class="back-btn-wrapper">
+        <a href="../index.html" class="back-link" id="backLink">← Back</a>
+    </div>
+
+    <div class="quote-card">
+        <div class="quote-icon">
+            <i class="fas fa-quote-left"></i>
+        </div>
+
+        <p id="quote-text">Loading inspiration...</p>
+        <h3 id="quote-author"></h3>
+
+        <div class="actions">
+            <button id="new-quote-btn"><i class="fas fa-sync-alt"></i> New Quote</button>
+            <button id="copy-btn" title="Copy to clipboard">
+                <i class="fas fa-copy"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- رسالة النسخ -->
+    <div class="copy-toast" id="copyToast">✅ Copied to clipboard!</div>
+
+    <script>
+        // ===== الترجمة =====
+        const lang = localStorage.getItem('lang') || 'en';
+
+        const translations = {
+            en: {
+                back: '← Back',
+                loading: 'Loading inspiration...',
+                newQuote: 'New Quote',
+                copyTitle: 'Copy to clipboard',
+                copySuccess: '✅ Copied to clipboard!',
+                // Fallback quotes (EN)
+                fallbackQuotes: [
+                    { q: "Believe you can and you're halfway there.", a: "Theodore Roosevelt" },
+                    { q: "It does not matter how slowly you go as long as you do not stop.", a: "Confucius" },
+                    { q: "Everything you've ever wanted is on the other side of fear.", a: "George Addair" },
+                    { q: "Success is not final, failure is not fatal: it is the courage to continue that counts.",
+                    a: "Winston Churchill" },
+                    { q: "The only way to do great work is to love what you do.", a: "Steve Jobs" },
+                    { q: "In the middle of difficulty lies opportunity.", a: "Albert Einstein" }
+                ]
+            },
+            ar: {
+                back: '← العودة',
+                loading: 'جارٍ تحميل الإلهام...',
+                newQuote: 'اقتباس جديد',
+                copyTitle: 'نسخ إلى الحافظة',
+                copySuccess: '✅ تم النسخ إلى الحافظة!',
+                // Fallback quotes (AR)
+                fallbackQuotes: [
+                    { q: "آمن بأنك تستطيع وأنت في منتصف الطريق.", a: "ثيودور روزفلت" },
+                    { q: "لا يهم كم أنت بطيء طالما أنك لا تتوقف.", a: "كونفوشيوس" },
+                    { q: "كل ما أردته في حياتك يقع على الجانب الآخر من الخوف.", a: "جورج أدير" },
+                    { q: "النجاح ليس نهائياً، والفشل ليس قاتلاً: ما يهم هو الشجاعة للاستمرار.", a: "ونستون تشرشل" },
+                    { q: "الطريقة الوحيدة للقيام بعمل عظيم هي أن تحب ما تفعله.", a: "ستيف جوبز" },
+                    { q: "في وسط الصعوبة يكمن الفرص.", a: "ألبرت أينشتاين" }
+                ]
+            }
+        };
+
+        const t = translations[lang] || translations.en;
+
+        // تطبيق الترجمة على العناصر الثابتة
+        document.getElementById('backLink').textContent = t.back;
+        document.getElementById('new-quote-btn').innerHTML = `<i class="fas fa-sync-alt"></i> ${t.newQuote}`;
+        document.getElementById('copy-btn').title = t.copyTitle;
+
+        // ===== عناصر DOM =====
+        const quoteText = document.getElementById('quote-text');
+        const quoteAuthor = document.getElementById('quote-author');
+        const newQuoteBtn = document.getElementById('new-quote-btn');
+        const copyBtn = document.getElementById('copy-btn');
+        const copyToast = document.getElementById('copyToast');
+
+        // ===== الحصول على الاقتباس =====
+        async function getQuote() {
+            quoteText.textContent = t.loading;
+            quoteAuthor.textContent = '';
+
+            try {
+                // استخدام API مع CORS proxy
+                const response = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent('https://zenquotes.io/api/random'));
+
+                if (!response.ok) throw new Error('Network response was not ok');
+
+                const data = await response.json();
+                const quoteData = JSON.parse(data.contents)[0];
+
+                quoteText.textContent = quoteData.q;
+                quoteAuthor.textContent = quoteData.a;
+            } catch (error) {
+                console.log("Using fallback quote...");
+                // استخدام اقتباس احتياطي من الترجمة
+                const fallbackQuotes = t.fallbackQuotes;
+                const randomQuote = fallbackQuotes[Math.floor(Math.random() * fallbackQuotes.length)];
+                quoteText.textContent = randomQuote.q;
+                quoteAuthor.textContent = randomQuote.a;
+            }
+        }
+
+        // ===== نسخ الاقتباس =====
+        function copyQuote() {
+            const text = quoteText.textContent;
+            const author = quoteAuthor.textContent;
+            const fullQuote = `"${text}" ${author}`.trim();
+
+            if (fullQuote === `"${t.loading}"` || fullQuote === '""') {
+                return;
+            }
+
+            try {
+                navigator.clipboard.writeText(fullQuote).then(() => {
+                    showToast(t.copySuccess);
+                });
+            } catch (e) {
+                // Fallback
+                const textarea = document.createElement('textarea');
+                textarea.value = fullQuote;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast(t.copySuccess);
+            }
+        }
+
+        // ===== عرض رسالة النسخ =====
+        let toastTimeout;
+
+        function showToast(message) {
+            copyToast.textContent = message;
+            copyToast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                copyToast.classList.remove('show');
+            }, 2500);
+        }
+
+        // ===== الأحداث =====
+        newQuoteBtn.addEventListener('click', getQuote);
+        copyBtn.addEventListener('click', copyQuote);
+
+        // ===== تحميل أول اقتباس =====
+        getQuote();
+    </script>
+</body>
+</html>

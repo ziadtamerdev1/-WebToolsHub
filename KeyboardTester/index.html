@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keyboard Tester - WebTools Hub</title>
+
+    <style>
+        /* ===== RESET & GLOBAL ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* ===== زر الرجوع (في المنتصف) ===== */
+        .back-btn-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .back-btn {
+            display: inline-block;
+            text-decoration: none;
+            color: #645bff;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: #2d2d2d;
+            transition: 0.2s;
+            border: 1px solid #444;
+        }
+
+        .back-btn:hover {
+            background: #645bff;
+            color: #fff;
+            transform: translateX(-3px);
+            border-color: #645bff;
+        }
+
+        /* ===== الحاوية ===== */
+        .container {
+            text-align: center;
+            max-width: 950px;
+            width: 100%;
+            background: #1e1e1e;
+            padding: 30px 25px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            border: 1px solid #2d2d2d;
+            transition: 0.3s;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #ffffff;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .sub-head {
+            color: #a0a0a0;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ===== شاشة العرض ===== */
+        .display-shell {
+            background: #2d2d2d;
+            padding: 25px 20px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            border: 2px solid #645bff;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #key-display {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #645bff;
+            font-family: 'Courier New', monospace;
+            min-height: 60px;
+            word-break: break-word;
+        }
+
+        #code-display {
+            font-size: 1.1rem;
+            color: #a0a0a0;
+            font-family: 'Courier New', monospace;
+        }
+
+        #code-display span {
+            color: #645bff;
+        }
+
+        /* ===== لوحة المفاتيح ===== */
+        .keyboard-base {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #2d2d2d;
+            padding: 18px 16px;
+            border-radius: 14px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+            user-select: none;
+        }
+
+        .key-row {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .key {
+            background: #3d3d3d;
+            padding: 12px 6px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.08s ease;
+            border-bottom: 3px solid #222;
+            min-width: 44px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e0e0e0;
+            font-family: 'Segoe UI', sans-serif;
+            flex: 1;
+            max-width: 70px;
+            text-transform: uppercase;
+            cursor: default;
+        }
+
+        .key.active {
+            background: #645bff;
+            color: white;
+            transform: translateY(3px);
+            border-bottom: 0;
+            box-shadow: 0 0 25px rgba(100, 91, 255, 0.5);
+        }
+
+        /* مفاتيح خاصة */
+        .key-space {
+            flex: 3;
+            max-width: 200px;
+            min-width: 120px;
+        }
+
+        .key-tab,
+        .key-caps,
+        .key-shift,
+        .key-ctrl,
+        .key-alt,
+        .key-cmd,
+        .key-enter,
+        .key-backspace {
+            flex: 1.3;
+            min-width: 60px;
+            max-width: 80px;
+            font-size: 0.7rem;
+        }
+
+        .key-backspace {
+            flex: 1.5;
+        }
+
+        .key-enter {
+            flex: 1.5;
+        }
+
+        .key-shift {
+            flex: 1.8;
+        }
+
+        /* ===== زر إعادة الضبط ===== */
+        #reset-btn {
+            padding: 14px 32px;
+            background: #ff4757;
+            border: none;
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.05rem;
+            transition: 0.3s;
+            letter-spacing: 0.5px;
+        }
+
+        #reset-btn:hover {
+            background: #e84118;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 71, 87, 0.3);
+        }
+
+        #reset-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 15px;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            .sub-head {
+                font-size: 0.85rem;
+            }
+
+            .display-shell {
+                padding: 20px 15px;
+                min-height: 100px;
+            }
+            #key-display {
+                font-size: 2.2rem;
+                min-height: 45px;
+            }
+            #code-display {
+                font-size: 0.95rem;
+            }
+
+            .keyboard-base {
+                padding: 12px 10px;
+                gap: 5px;
+            }
+            .key-row {
+                gap: 4px;
+            }
+            .key {
+                padding: 8px 4px;
+                font-size: 0.7rem;
+                min-width: 30px;
+                min-height: 36px;
+                max-width: 55px;
+                border-radius: 6px;
+            }
+            .key-space {
+                min-width: 80px;
+                max-width: 140px;
+            }
+            .key-tab,
+            .key-caps,
+            .key-shift,
+            .key-ctrl,
+            .key-alt,
+            .key-cmd,
+            .key-enter,
+            .key-backspace {
+                min-width: 40px;
+                max-width: 60px;
+                font-size: 0.6rem;
+            }
+            .key-shift {
+                flex: 1.5;
+            }
+            .key-backspace {
+                flex: 1.2;
+            }
+            .key-enter {
+                flex: 1.2;
+            }
+
+            #reset-btn {
+                padding: 12px 28px;
+                font-size: 0.95rem;
+                border-radius: 10px;
+            }
+
+            .back-btn {
+                font-size: 0.9rem;
+                padding: 6px 16px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 15px 10px;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+            .display-shell {
+                padding: 15px 12px;
+                min-height: 80px;
+            }
+            #key-display {
+                font-size: 1.7rem;
+                min-height: 36px;
+            }
+            #code-display {
+                font-size: 0.8rem;
+            }
+
+            .keyboard-base {
+                padding: 8px 6px;
+                gap: 3px;
+            }
+            .key-row {
+                gap: 3px;
+            }
+            .key {
+                padding: 6px 2px;
+                font-size: 0.55rem;
+                min-width: 22px;
+                min-height: 28px;
+                max-width: 40px;
+                border-radius: 4px;
+                border-bottom-width: 2px;
+            }
+            .key-space {
+                min-width: 60px;
+                max-width: 100px;
+            }
+            .key-tab,
+            .key-caps,
+            .key-shift,
+            .key-ctrl,
+            .key-alt,
+            .key-cmd,
+            .key-enter,
+            .key-backspace {
+                min-width: 30px;
+                max-width: 45px;
+                font-size: 0.5rem;
+            }
+            .key-shift {
+                flex: 1.3;
+            }
+            .key-backspace {
+                flex: 1.1;
+            }
+            .key-enter {
+                flex: 1.1;
+            }
+
+            #reset-btn {
+                padding: 10px 20px;
+                font-size: 0.85rem;
+                border-radius: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- زر الرجوع في المنتصف -->
+    <div class="back-btn-wrapper">
+        <a href="../index.html" class="back-btn" id="backBtn">← Back to Hub</a>
+    </div>
+
+    <div class="container">
+        <h1 id="title">⌨️ Keyboard Tester</h1>
+        <p class="sub-head" id="subtitle">Press any key on your keyboard to test it.</p>
+
+        <div class="display-shell">
+            <div id="key-display">Press a key...</div>
+            <div id="code-display">Code: <span id="code-value">---</span></div>
+        </div>
+
+        <div class="keyboard-base" id="keyboard"></div>
+
+        <button id="reset-btn">🔄 Reset Test</button>
+    </div>
+
+    <script>
+        // ===== الترجمة =====
+        const lang = localStorage.getItem('lang') || 'en';
+
+        const translations = {
+            en: {
+                back: '← Back to Hub',
+                title: '⌨️ Keyboard Tester',
+                subtitle: 'Press any key on your keyboard to test it.',
+                pressKey: 'Press a key...',
+                codeLabel: 'Code:',
+                resetBtn: '🔄 Reset Test'
+            },
+            ar: {
+                back: '← العودة للرئيسية',
+                title: '⌨️ اختبار لوحة المفاتيح',
+                subtitle: 'اضغط على أي مفتاح في لوحة المفاتيح لاختباره.',
+                pressKey: 'اضغط على مفتاح...',
+                codeLabel: 'الكود:',
+                resetBtn: '🔄 إعادة الاختبار'
+            }
+        };
+
+        const t = translations[lang] || translations.en;
+
+        document.getElementById('backBtn').textContent = t.back;
+        document.getElementById('title').textContent = t.title;
+        document.getElementById('subtitle').textContent = t.subtitle;
+        document.getElementById('reset-btn').textContent = t.resetBtn;
+
+        const keyDisplay = document.getElementById('key-display');
+        const codeValue = document.getElementById('code-value');
+        const codeDisplay = document.getElementById('code-display');
+
+        // ===== بناء لوحة المفاتيح =====
+        const keyboardLayout = [
+            ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
+            ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\'],
+            ['CapsLock', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
+            ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift'],
+            ['Ctrl', 'Alt', 'Space', 'Alt', 'Ctrl']
+        ];
+
+        // خريطة لتحديد الفئات الخاصة
+        const specialKeys = {
+            'Backspace': 'key-backspace',
+            'Tab': 'key-tab',
+            'CapsLock': 'key-caps',
+            'Enter': 'key-enter',
+            'Shift': 'key-shift',
+            'Ctrl': 'key-ctrl',
+            'Alt': 'key-alt',
+            'Space': 'key-space'
+        };
+
+        const keyLabels = {
+            'Backspace': '⌫',
+            'Tab': '⇥',
+            'CapsLock': '⇪',
+            'Enter': '↵',
+            'Shift': '⇧',
+            'Ctrl': '⌃',
+            'Alt': '⌥',
+            'Space': '␣'
+        };
+
+        const keyboardContainer = document.getElementById('keyboard');
+        const keyElements = {};
+
+        function buildKeyboard() {
+            keyboardLayout.forEach(row => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'key-row';
+
+                row.forEach(key => {
+                    const keyDiv = document.createElement('div');
+                    keyDiv.className = 'key';
+                    const specialClass = specialKeys[key];
+                    if (specialClass) keyDiv.classList.add(specialClass);
+
+                    // عرض النص
+                    const displayText = keyLabels[key] || key;
+                    keyDiv.textContent = displayText;
+
+                    // تخزين مرجع
+                    const code = key === 'Space' ? 'Space' : key;
+                    keyElements[code] = keyDiv;
+                    keyElements[key] = keyDiv;
+
+                    rowDiv.appendChild(keyDiv);
+                });
+
+                keyboardContainer.appendChild(rowDiv);
+            });
+        }
+
+        buildKeyboard();
+
+        // ===== مراقبة الضغط على الكيبورد =====
+        window.addEventListener('keydown', (e) => {
+            e.preventDefault();
+
+            // تحديث العرض
+            const displayKey = e.key === ' ' ? 'Space' : e.key;
+            keyDisplay.textContent = displayKey;
+            codeValue.textContent = e.code;
+
+            // إزالة التمييز عن جميع المفاتيح
+            document.querySelectorAll('.key').forEach(k => k.classList.remove('active'));
+
+            // تمييز المفتاح المضغوط
+            let targetCode = e.code;
+            // معالجة بعض الحالات الخاصة
+            if (targetCode === 'Space') targetCode = 'Space';
+            if (targetCode === 'MetaLeft' || targetCode === 'MetaRight') targetCode = 'Ctrl';
+            if (targetCode === 'ControlLeft' || targetCode === 'ControlRight') targetCode = 'Ctrl';
+            if (targetCode === 'AltLeft' || targetCode === 'AltRight') targetCode = 'Alt';
+            if (targetCode === 'ShiftLeft' || targetCode === 'ShiftRight') targetCode = 'Shift';
+            if (targetCode === 'CapsLock') targetCode = 'CapsLock';
+            if (targetCode === 'Backspace') targetCode = 'Backspace';
+            if (targetCode === 'Enter') targetCode = 'Enter';
+            if (targetCode === 'Tab') targetCode = 'Tab';
+
+            // البحث عن المفتاح
+            const keyEl = keyElements[targetCode] || keyElements[e.key];
+            if (keyEl) {
+                keyEl.classList.add('active');
+            } else {
+                // محاولة البحث عن طريق النص
+                document.querySelectorAll('.key').forEach(k => {
+                    if (k.textContent === e.key.toUpperCase() || k.textContent === e.key) {
+                        k.classList.add('active');
+                    }
+                });
+            }
+        });
+
+        // ===== زر إعادة الضبط =====
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            keyDisplay.textContent = t.pressKey;
+            codeValue.textContent = '---';
+            document.querySelectorAll('.key').forEach(k => k.classList.remove('active'));
+        });
+
+        // تهيئة النصوص
+        keyDisplay.textContent = t.pressKey;
+        codeDisplay.textContent = `${t.codeLabel} `;
+        // إعادة بناء عنصر الكود
+        const codeSpan = document.createElement('span');
+        codeSpan.id = 'code-value';
+        codeSpan.textContent = '---';
+        codeDisplay.appendChild(codeSpan);
+        // تحديث المرجع
+        const newCodeValue = document.getElementById('code-value');
+        if (newCodeValue) {
+            // استبدال المرجع
+            const oldCodeValue = document.querySelector('#code-value');
+            if (oldCodeValue) oldCodeValue.textContent = '---';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Meter - WebTools Hub</title>
+
+    <style>
+        /* ===== RESET & GLOBAL ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* ===== زر الرجوع (في المنتصف) ===== */
+        .back-btn-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .back-link {
+            display: inline-block;
+            text-decoration: none;
+            color: #645bff;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: #f0f0ff;
+            transition: 0.2s;
+        }
+
+        .back-link:hover {
+            background: #645bff;
+            color: #fff;
+            transform: translateX(-3px);
+        }
+
+        /* ===== البطاقة ===== */
+        .card {
+            background: white;
+            padding: 35px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .sub-head {
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ===== حقل الإدخال ===== */
+        .input-wrapper {
+            position: relative;
+            margin: 20px 0 15px 0;
+            width: 100%;
+        }
+
+        #password-input {
+            width: 100%;
+            padding: 16px 50px 16px 18px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 14px;
+            outline: none;
+            background: #fafbfc;
+            transition: border 0.2s, box-shadow 0.2s;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+
+        #password-input:focus {
+            border-color: #645bff;
+            box-shadow: 0 0 0 4px rgba(100, 91, 255, 0.1);
+            background: #fff;
+        }
+
+        #toggle-pass {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 1.3rem;
+            user-select: none;
+            transition: 0.2s;
+            padding: 4px;
+            border-radius: 50%;
+            line-height: 1;
+        }
+
+        #toggle-pass:hover {
+            background: #f0f0f0;
+        }
+
+        /* ===== شريط القوة ===== */
+        .meter-container {
+            background: #eef0f2;
+            height: 10px;
+            border-radius: 8px;
+            margin: 18px 0 12px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #meter-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 8px;
+            transition: width 0.5s ease, background-color 0.5s ease;
+            background: #c8ccd4;
+        }
+
+        /* ===== نص القوة ===== */
+        #strength-text {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            padding: 8px 0;
+        }
+
+        #strength-text span {
+            transition: color 0.3s;
+        }
+
+        /* ===== قائمة الشروط ===== */
+        .hints {
+            text-align: left;
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid #edf2f7;
+        }
+
+        .hints li {
+            margin: 8px 0;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #e74c3c;
+            transition: 0.3s;
+            background: #fef6f6;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hints li.valid {
+            color: #27ae60;
+            background: #f0faf0;
+        }
+
+        .hints li .icon {
+            font-size: 1.1rem;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+            .card {
+                padding: 25px 18px;
+                border-radius: 16px;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+            .sub-head {
+                font-size: 0.85rem;
+            }
+
+            #password-input {
+                padding: 16px 46px 16px 16px;
+                font-size: 16px;
+                border-radius: 12px;
+            }
+
+            #toggle-pass {
+                font-size: 1.2rem;
+                right: 14px;
+            }
+
+            .meter-container {
+                height: 8px;
+            }
+
+            #strength-text {
+                font-size: 1rem;
+            }
+
+            .hints li {
+                font-size: 0.85rem;
+                padding: 5px 10px;
+            }
+
+            .back-link {
+                font-size: 0.9rem;
+                padding: 6px 16px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .card {
+                padding: 18px 12px;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+            #password-input {
+                padding: 14px 42px 14px 14px;
+                font-size: 15px;
+                border-radius: 10px;
+            }
+            #toggle-pass {
+                font-size: 1.1rem;
+                right: 12px;
+            }
+            .hints li {
+                font-size: 0.8rem;
+                padding: 4px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- زر الرجوع في المنتصف -->
+    <div class="back-btn-wrapper">
+        <a href="../index.html" class="back-link" id="backLink">← Back to Home</a>
+    </div>
+
+    <div class="card">
+        <h1 id="title">🔐 Password Checker</h1>
+        <p class="sub-head" id="subtitle">Type a password to check its strength.</p>
+
+        <div class="input-wrapper">
+            <input type="password" id="password-input" placeholder="Enter password...">
+            <span id="toggle-pass">👁️</span>
+        </div>
+
+        <div class="meter-container">
+            <div id="meter-bar"></div>
+        </div>
+
+        <div id="strength-text"><span id="strengthLabel">Strength: </span><span id="strengthValue">None</span></div>
+
+        <ul class="hints" id="hintsList">
+            <li id="length"><span class="icon">❌</span> At least 8 characters</li>
+            <li id="upper"><span class="icon">❌</span> Uppercase letters</li>
+            <li id="number"><span class="icon">❌</span> Numbers</li>
+            <li id="special"><span class="icon">❌</span> Special characters (@#$...)</li>
+        </ul>
+    </div>
+
+    <script>
+        // ===== الترجمة =====
+        const lang = localStorage.getItem('lang') || 'en';
+
+        const translations = {
+            en: {
+                back: '← Back to Home',
+                title: '🔐 Password Checker',
+                subtitle: 'Type a password to check its strength.',
+                placeholder: 'Enter password...',
+                strengthLabel: 'Strength: ',
+                strengthNone: 'None',
+                strengthWeak: 'Weak',
+                strengthFair: 'Fair',
+                strengthGood: 'Good',
+                strengthStrong: 'Strong',
+                length: 'At least 8 characters',
+                upper: 'Uppercase letters',
+                number: 'Numbers',
+                special: 'Special characters (@#$...)'
+            },
+            ar: {
+                back: '← العودة للرئيسية',
+                title: '🔐 فحص كلمة المرور',
+                subtitle: 'اكتب كلمة مرور لفحص قوتها.',
+                placeholder: 'أدخل كلمة المرور...',
+                strengthLabel: 'القوة: ',
+                strengthNone: 'لا توجد',
+                strengthWeak: 'ضعيفة',
+                strengthFair: 'متوسطة',
+                strengthGood: 'جيدة',
+                strengthStrong: 'قوية جداً',
+                length: '8 أحرف على الأقل',
+                upper: 'أحرف كبيرة (A-Z)',
+                number: 'أرقام (0-9)',
+                special: 'رموز خاصة (@#$... )'
+            }
+        };
+
+        const t = translations[lang] || translations.en;
+
+        // تطبيق الترجمة على العناصر الثابتة
+        document.getElementById('backLink').textContent = t.back;
+        document.getElementById('title').textContent = t.title;
+        document.getElementById('subtitle').textContent = t.subtitle;
+        document.getElementById('password-input').placeholder = t.placeholder;
+        document.getElementById('strengthLabel').textContent = t.strengthLabel;
+
+        // ترجمة قائمة الشروط
+        document.getElementById('length').innerHTML = `<span class="icon">❌</span> ${t.length}`;
+        document.getElementById('upper').innerHTML = `<span class="icon">❌</span> ${t.upper}`;
+        document.getElementById('number').innerHTML = `<span class="icon">❌</span> ${t.number}`;
+        document.getElementById('special').innerHTML = `<span class="icon">❌</span> ${t.special}`;
+
+        // ===== جافا سكريبت =====
+        const passInput = document.getElementById('password-input');
+        const meterBar = document.getElementById('meter-bar');
+        const strengthValue = document.getElementById('strengthValue');
+        const togglePass = document.getElementById('toggle-pass');
+
+        // إظهار وإخفاء كلمة المرور
+        togglePass.addEventListener('click', () => {
+            const type = passInput.type === 'password' ? 'text' : 'password';
+            passInput.type = type;
+            togglePass.textContent = type === 'password' ? '👁️' : '🕶️';
+        });
+
+        // قائمة الشروط للحصول على العناصر بعد الترجمة
+        const lengthEl = document.getElementById('length');
+        const upperEl = document.getElementById('upper');
+        const numberEl = document.getElementById('number');
+        const specialEl = document.getElementById('special');
+
+        const requirementsMap = {
+            length: lengthEl,
+            upper: upperEl,
+            number: numberEl,
+            special: specialEl
+        };
+
+        // ترجمة نصوص القوة
+        const strengthMap = {
+            None: t.strengthNone,
+            Weak: t.strengthWeak,
+            Fair: t.strengthFair,
+            Good: t.strengthGood,
+            Strong: t.strengthStrong
+        };
+
+        passInput.addEventListener('input', () => {
+            const val = passInput.value;
+            let score = 0;
+
+            // شروط القوة
+            const requirements = {
+                length: val.length >= 8,
+                upper: /[A-Z]/.test(val),
+                number: /[0-9]/.test(val),
+                special: /[^A-Za-z0-9]/.test(val)
+            };
+
+            // تحديث قائمة الشروط
+            for (const key in requirements) {
+                const el = requirementsMap[key];
+                const icon = el.querySelector('.icon');
+                if (requirements[key]) {
+                    el.classList.add('valid');
+                    icon.textContent = '✅';
+                    score++;
+                } else {
+                    el.classList.remove('valid');
+                    icon.textContent = '❌';
+                }
+            }
+
+            // تحديث شريط القوة والنص
+            const colors = ['#c8ccd4', '#e74c3c', '#e67e22', '#f1c40f', '#27ae60'];
+            const status = ['None', 'Weak', 'Fair', 'Good', 'Strong'];
+
+            const width = (score / 4) * 100;
+            meterBar.style.width = width + '%';
+
+            const idx = score;
+            meterBar.style.backgroundColor = colors[idx] || '#c8ccd4';
+            const statusKey = status[idx] || 'None';
+            const translatedStatus = strengthMap[statusKey] || statusKey;
+            strengthValue.textContent = translatedStatus;
+            strengthValue.style.color = colors[idx] || '#333';
+        });
+
+        // تفعيل الحدث الأولي
+        passInput.dispatchEvent(new Event('input'));
+    </script>
+</body>
+</html>

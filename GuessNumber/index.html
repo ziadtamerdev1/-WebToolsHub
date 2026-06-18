@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guess the Number</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .back-btn-wrapper { text-align: center; margin-bottom: 20px; width: 100%; }
+        .back-btn { display: inline-block; text-decoration: none; color: #645bff; font-weight: 600; font-size: 1rem; padding: 8px 20px; border-radius: 30px; background: #f0f0ff; transition: 0.2s; }
+        .back-btn:hover { background: #645bff; color: #fff; transform: translateX(-3px); }
+        .container { background: white; padding: 35px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 500px; width: 100%; text-align: center; }
+        h1 { font-size: 2.2rem; color: #2c3e50; margin-bottom: 5px; font-weight: 700; }
+        .sub-head { color: #7f8c8d; margin-bottom: 20px; font-size: 0.95rem; }
+        .message { font-size: 1.2rem; min-height: 50px; margin: 15px 0; color: #34495e; font-weight: 500; }
+        input { padding: 15px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 18px; width: 140px; text-align: center; outline: none; transition: 0.2s; background: #fafbfc; }
+        input:focus { border-color: #645bff; box-shadow: 0 0 0 4px rgba(100,91,255,0.1); }
+        .btn-group { display: flex; gap: 15px; justify-content: center; margin: 20px 0; flex-wrap: wrap; }
+        .btn-group button { padding: 12px 30px; border: none; border-radius: 50px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.3s; }
+        .btn-guess { background: #3498db; color: white; }
+        .btn-guess:hover { background: #2980b9; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(52,152,219,0.3); }
+        .btn-reset { background: #e74c3c; color: white; }
+        .btn-reset:hover { background: #c0392b; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(231,76,60,0.3); }
+        .attempts { color: #7f8c8d; font-weight: 500; margin-top: 10px; }
+        @media (max-width: 600px) { .container { padding: 25px 18px; } h1 { font-size: 1.7rem; } .message { font-size: 1rem; } input { width: 120px; } .back-btn { font-size: 0.9rem; padding: 6px 16px; } }
+        @media (max-width: 400px) { .container { padding: 18px 12px; } h1 { font-size: 1.4rem; } input { width: 100px; } }
+    </style>
+</head>
+<body>
+    <div class="back-btn-wrapper"><a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a></div>
+    <div class="container">
+        <h1 id="title">🎯 Guess the Number</h1>
+        <p class="sub-head" id="subtitle">I'm thinking of a number between 1 and 100</p>
+        <div class="message" id="message">Start guessing!</div>
+        <input type="number" id="guessInput" min="1" max="100">
+        <div class="btn-group">
+            <button class="btn-guess" id="guessBtn">Guess</button>
+            <button class="btn-reset" id="resetBtn">New Game</button>
+        </div>
+        <p class="attempts" id="attempts">Attempts: 0</p>
+    </div>
+    <script>
+        const lang = localStorage.getItem('lang') || 'en';
+        const t = {
+            en: { back: '← Back to Home', title: '🎯 Guess the Number', subtitle: "I'm thinking of a number between 1 and 100", guessBtn: 'Guess', resetBtn: 'New Game', attempts: 'Attempts: ', startMsg: 'Start guessing!', correct: (num, attempts) => `🎉 Correct! The number was ${num}. You won in ${attempts} attempts!`, tooLow: '📈 Too low! Try again.', tooHigh: '📉 Too high! Try again.', newGame: 'New game started!', alert: 'Enter a number between 1 and 100' },
+            ar: { back: '← العودة للرئيسية', title: '🎯 خمن الرقم', subtitle: 'أفكر في رقم بين 1 و 100', guessBtn: 'خمن', resetBtn: 'لعبة جديدة', attempts: 'المحاولات: ', startMsg: 'ابدأ التخمين!', correct: (num, attempts) => `🎉 صحيح! الرقم كان ${num}. فزت في ${attempts} محاولات!`, tooLow: '📈 منخفض جداً! حاول مرة أخرى.', tooHigh: '📉 مرتفع جداً! حاول مرة أخرى.', newGame: 'بدأت لعبة جديدة!', alert: 'أدخل رقمًا بين 1 و 100' }
+        };
+        const langData = t[lang] || t.en;
+        document.getElementById('backBtn').textContent = langData.back;
+        document.getElementById('title').textContent = langData.title;
+        document.getElementById('subtitle').textContent = langData.subtitle;
+        document.getElementById('guessBtn').textContent = langData.guessBtn;
+        document.getElementById('resetBtn').textContent = langData.resetBtn;
+        document.getElementById('attempts').textContent = langData.attempts + '0';
+        document.getElementById('message').textContent = langData.startMsg;
+        let secret = Math.floor(Math.random() * 100) + 1, attempts = 0;
+        const msg = document.getElementById('message'), input = document.getElementById('guessInput'), attemptsEl = document.getElementById('attempts');
+        function guess() { const val = parseInt(input.value); if(isNaN(val) || val < 1 || val > 100) { alert(langData.alert); return; } attempts++; attemptsEl.textContent = langData.attempts + attempts; if(val === secret) { msg.textContent = langData.correct(secret, attempts); msg.style.color = '#27ae60'; } else if(val < secret) { msg.textContent = langData.tooLow; msg.style.color = '#e67e22'; } else { msg.textContent = langData.tooHigh; msg.style.color = '#e67e22'; } input.value = ''; }
+        function resetGame() { secret = Math.floor(Math.random() * 100) + 1; attempts = 0; attemptsEl.textContent = langData.attempts + '0'; msg.textContent = langData.newGame; msg.style.color = '#34495e'; input.value = ''; }
+        document.getElementById('guessBtn').addEventListener('click', guess);
+        document.getElementById('resetBtn').addEventListener('click', resetGame);
+        input.addEventListener('keypress', e => { if(e.key === 'Enter') guess(); });
+    </script>
+</body>
+</html>

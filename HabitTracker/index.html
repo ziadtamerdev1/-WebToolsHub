@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker - WebTools Hub</title>
+
+    <style>
+        /* ===== RESET & GLOBAL ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* ===== زر الرجوع (في المنتصف) ===== */
+        .back-btn-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .back-link {
+            display: inline-block;
+            text-decoration: none;
+            color: #645bff;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: #f0f0ff;
+            transition: 0.2s;
+        }
+
+        .back-link:hover {
+            background: #645bff;
+            color: #fff;
+            transform: translateX(-3px);
+        }
+
+        /* ===== البطاقة ===== */
+        .habit-card {
+            background: white;
+            width: 100%;
+            max-width: 550px;
+            padding: 30px 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .sub-head {
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ===== الإدخال ===== */
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0 25px 0;
+            flex-wrap: wrap;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 14px 16px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            outline: none;
+            background: #fafbfc;
+            transition: border 0.2s, box-shadow 0.2s;
+            min-width: 150px;
+        }
+
+        .input-group input:focus {
+            border-color: #645bff;
+            box-shadow: 0 0 0 4px rgba(100, 91, 255, 0.1);
+            background: #fff;
+        }
+
+        #add-habit-btn {
+            padding: 14px 28px;
+            background: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+
+        #add-habit-btn:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        #add-habit-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* ===== قائمة العادات ===== */
+        #habits-container {
+            margin-top: 10px;
+        }
+
+        .habit-item {
+            background: #f9f9f9;
+            padding: 16px 18px;
+            border-radius: 14px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border: 1px solid #edf2f7;
+            transition: 0.2s;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .habit-item:hover {
+            border-color: #d0d7e2;
+        }
+
+        .habit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.05rem;
+        }
+
+        .habit-header .habit-name {
+            word-break: break-word;
+            text-align: left;
+        }
+
+        .delete-habit {
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 8px;
+            transition: 0.2s;
+            background: #fee;
+            flex-shrink: 0;
+            margin-left: 10px;
+        }
+
+        .delete-habit:hover {
+            background: #fdd;
+            transform: scale(1.05);
+        }
+
+        .days-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .day-box {
+            flex: 1;
+            min-width: 32px;
+            height: 38px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+            background: white;
+            color: #555;
+            user-select: none;
+        }
+
+        .day-box:hover {
+            border-color: #645bff;
+            background: #f0f0ff;
+        }
+
+        .day-box.completed {
+            background: #2ecc71;
+            border-color: #2ecc71;
+            color: white;
+            box-shadow: 0 2px 8px rgba(46, 204, 113, 0.3);
+        }
+
+        .day-box.completed:hover {
+            background: #27ae60;
+        }
+
+        /* ===== الفوتر ===== */
+        .footer-info {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #edf2f7;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            text-align: center;
+        }
+
+        #sync-status {
+            font-weight: 500;
+            color: #645bff;
+        }
+
+        /* ===== أنيميشن ===== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+            .habit-card {
+                padding: 20px 16px;
+                border-radius: 16px;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+            .sub-head {
+                font-size: 0.85rem;
+            }
+
+            .input-group {
+                flex-direction: column;
+                gap: 12px;
+            }
+            .input-group input {
+                padding: 16px 14px;
+                font-size: 16px;
+                border-radius: 12px;
+                width: 100%;
+            }
+            #add-habit-btn {
+                padding: 16px;
+                width: 100%;
+                border-radius: 12px;
+                font-size: 1.1rem;
+            }
+
+            .habit-item {
+                padding: 14px 14px;
+                gap: 10px;
+            }
+            .habit-header {
+                font-size: 0.95rem;
+            }
+            .delete-habit {
+                font-size: 0.8rem;
+                padding: 3px 10px;
+            }
+
+            .days-row {
+                gap: 4px;
+            }
+            .day-box {
+                min-width: 28px;
+                height: 34px;
+                font-size: 0.7rem;
+                border-radius: 8px;
+            }
+
+            .footer-info {
+                font-size: 0.8rem;
+            }
+
+            .back-link {
+                font-size: 0.9rem;
+                padding: 6px 16px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .habit-card {
+                padding: 16px 12px;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+            .habit-item {
+                padding: 12px 10px;
+            }
+            .habit-header {
+                font-size: 0.9rem;
+            }
+            .day-box {
+                min-width: 22px;
+                height: 28px;
+                font-size: 0.6rem;
+                border-radius: 6px;
+            }
+            #add-habit-btn {
+                font-size: 1rem;
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- زر الرجوع في المنتصف -->
+    <div class="back-btn-wrapper">
+        <a href="../index.html" class="back-link" id="backLink">← Back</a>
+    </div>
+
+    <div class="habit-card">
+        <h1 id="title">🎯 Habit Tracker</h1>
+        <p class="sub-head" id="subtitle">Don't break the chain!</p>
+
+        <div class="input-group">
+            <input type="text" id="habit-input" placeholder="New habit (e.g. Reading)">
+            <button id="add-habit-btn">Add</button>
+        </div>
+
+        <div id="habits-container"></div>
+
+        <div class="footer-info">
+            <span id="sync-status">💾 Saved locally</span>
+        </div>
+    </div>
+
+    <script>
+        // ===== الترجمة =====
+        const lang = localStorage.getItem('lang') || 'en';
+
+        const translations = {
+            en: {
+                back: '← Back',
+                title: '🎯 Habit Tracker',
+                subtitle: 'Don\'t break the chain!',
+                placeholder: 'New habit (e.g. Reading)',
+                addBtn: 'Add',
+                deleteText: 'Delete',
+                syncStatus: '💾 Saved locally'
+            },
+            ar: {
+                back: '← العودة',
+                title: '🎯 متتبع العادات',
+                subtitle: 'لا تكسر السلسلة!',
+                placeholder: 'عادة جديدة (مثلاً: القراءة)',
+                addBtn: 'إضافة',
+                deleteText: 'حذف',
+                syncStatus: '💾 محفوظ محلياً'
+            }
+        };
+
+        const t = translations[lang] || translations.en;
+
+        // تطبيق الترجمة على العناصر الثابتة
+        document.getElementById('backLink').textContent = t.back;
+        document.getElementById('title').textContent = t.title;
+        document.getElementById('subtitle').textContent = t.subtitle;
+        document.getElementById('habit-input').placeholder = t.placeholder;
+        document.getElementById('add-habit-btn').textContent = t.addBtn;
+        document.getElementById('sync-status').textContent = t.syncStatus;
+
+        // ===== عناصر DOM =====
+        const habitInput = document.getElementById('habit-input');
+        const addHabitBtn = document.getElementById('add-habit-btn');
+        const habitsContainer = document.getElementById('habits-container');
+
+        let habits = [];
+
+        // ===== تحميل البيانات من localStorage =====
+        function loadHabits() {
+            const stored = localStorage.getItem('habits');
+            if (stored) {
+                try {
+                    habits = JSON.parse(stored);
+                } catch (e) {
+                    habits = [];
+                }
+            } else {
+                habits = [];
+            }
+            renderHabits();
+        }
+
+        // ===== حفظ البيانات في localStorage =====
+        function saveHabits() {
+            localStorage.setItem('habits', JSON.stringify(habits));
+        }
+
+        // ===== عرض العادات =====
+        function renderHabits() {
+            habitsContainer.innerHTML = '';
+            habits.forEach((habit, hIndex) => {
+                const div = document.createElement('div');
+                div.className = 'habit-item';
+
+                // الأيام (7 أيام)
+                const daysHtml = habit.days.map((done, dIndex) => {
+                    return `<div class="day-box ${done ? 'completed' : ''}" data-habit="${hIndex}" data-day="${dIndex}">${dIndex + 1}</div>`;
+                }).join('');
+
+                div.innerHTML = `
+                    <div class="habit-header">
+                        <span class="habit-name">${escapeHtml(habit.name)}</span>
+                        <span class="delete-habit" data-habit="${hIndex}">${t.deleteText}</span>
+                    </div>
+                    <div class="days-row">${daysHtml}</div>
+                `;
+                habitsContainer.appendChild(div);
+            });
+
+            // إضافة أحداث النقر بعد الإضافة
+            document.querySelectorAll('.day-box').forEach(box => {
+                box.addEventListener('click', function() {
+                    const hIdx = parseInt(this.dataset.habit);
+                    const dIdx = parseInt(this.dataset.day);
+                    toggleDay(hIdx, dIdx);
+                });
+            });
+
+            document.querySelectorAll('.delete-habit').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const hIdx = parseInt(this.dataset.habit);
+                    deleteHabit(hIdx);
+                });
+            });
+
+            saveHabits();
+        }
+
+        // ===== إضافة عادة جديدة =====
+        function addHabit() {
+            const name = habitInput.value.trim();
+            if (name) {
+                habits.push({ name: name, days: [false, false, false, false, false, false, false] });
+                habitInput.value = '';
+                renderHabits();
+                habitInput.focus();
+            }
+        }
+
+        // ===== تبديل حالة اليوم =====
+        function toggleDay(hIndex, dIndex) {
+            habits[hIndex].days[dIndex] = !habits[hIndex].days[dIndex];
+            renderHabits();
+        }
+
+        // ===== حذف عادة =====
+        function deleteHabit(hIndex) {
+            if (confirm(t.deleteText + ' "' + habits[hIndex].name + '"?')) {
+                habits.splice(hIndex, 1);
+                renderHabits();
+            }
+        }
+
+        // ===== حماية من XSS =====
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ===== الأحداث =====
+        addHabitBtn.addEventListener('click', addHabit);
+        habitInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addHabit();
+        });
+
+        // ===== تحميل العادات عند بدء التشغيل =====
+        loadHabits();
+    </script>
+</body>
+</html>

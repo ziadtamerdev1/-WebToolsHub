@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gregorian to Hijri</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .back-btn-wrapper { text-align: center; margin-bottom: 20px; width: 100%; }
+        .back-btn { display: inline-block; text-decoration: none; color: #645bff; font-weight: 600; font-size: 1rem; padding: 8px 20px; border-radius: 30px; background: #f0f0ff; transition: 0.2s; }
+        .back-btn:hover { background: #645bff; color: #fff; transform: translateX(-3px); }
+        .container { background: white; padding: 35px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 500px; width: 100%; text-align: center; }
+        h1 { font-size: 2.2rem; color: #2c3e50; margin-bottom: 5px; font-weight: 700; }
+        .sub-head { color: #7f8c8d; margin-bottom: 25px; font-size: 0.95rem; }
+        .row { margin: 20px 0; }
+        .row label { display: block; font-weight: 600; color: #34495e; margin-bottom: 6px; }
+        .row input { padding: 14px 16px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 16px; width: 200px; outline: none; transition: 0.2s; background: #fafbfc; }
+        .row input:focus { border-color: #645bff; box-shadow: 0 0 0 4px rgba(100,91,255,0.1); }
+        .result-box { background: #27ae60; color: white; padding: 20px; border-radius: 16px; margin-top: 20px; font-size: 24px; font-weight: 700; }
+        button { padding: 14px 40px; background: #2c3e50; color: white; border: none; border-radius: 50px; font-weight: 700; font-size: 1.05rem; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #1a252f; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(44,62,80,0.3); }
+        @media (max-width: 600px) { .container { padding: 25px 18px; } h1 { font-size: 1.7rem; } .row input { width: 100%; } .result-box { font-size: 20px; } .back-btn { font-size: 0.9rem; padding: 6px 16px; } }
+        @media (max-width: 400px) { .container { padding: 18px 12px; } h1 { font-size: 1.4rem; } .result-box { font-size: 18px; } }
+    </style>
+</head>
+<body>
+    <div class="back-btn-wrapper"><a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a></div>
+    <div class="container">
+        <h1 id="title">🕌 Gregorian to Hijri</h1>
+        <p class="sub-head" id="subtitle">Convert Gregorian date to Hijri (Islamic) date</p>
+        <div class="row"><label id="labelDate">Gregorian Date</label><input type="date" id="gDate"></div>
+        <button id="convertBtn">Convert</button>
+        <div class="result-box" id="hijriResult">Hijri: --</div>
+    </div>
+    <script>
+        const lang = localStorage.getItem('lang') || 'en';
+        const t = {
+            en: { back: '← Back to Home', title: '🕌 Gregorian to Hijri', subtitle: 'Convert Gregorian date to Hijri (Islamic) date', labelDate: 'Gregorian Date', convertBtn: 'Convert', resultPrefix: 'Hijri: ', invalid: 'Select a valid date' },
+            ar: { back: '← العودة للرئيسية', title: '🕌 ميلادي إلى هجري', subtitle: 'حوّل التاريخ الميلادي إلى تاريخ هجري', labelDate: 'التاريخ الميلادي', convertBtn: 'تحويل', resultPrefix: 'هجري: ', invalid: 'اختر تاريخاً صحيحاً' }
+        };
+        const langData = t[lang] || t.en;
+        document.getElementById('backBtn').textContent = langData.back;
+        document.getElementById('title').textContent = langData.title;
+        document.getElementById('subtitle').textContent = langData.subtitle;
+        document.getElementById('labelDate').textContent = langData.labelDate;
+        document.getElementById('convertBtn').textContent = langData.convertBtn;
+        function convert() { const date = new Date(document.getElementById('gDate').value); if(isNaN(date)) { alert(langData.invalid); return; } const gYear = date.getFullYear(); const startOfYear = new Date(gYear, 0, 0); const diff = (date - startOfYear) / (1000 * 60 * 60 * 24); let hYear = Math.floor((gYear - 622) * 0.97); const hDayOfYear = Math.floor(diff * 0.97); const hMonths = [30,29,30,29,30,29,30,29,30,29,30,29]; let remaining = hDayOfYear; let hMonth = 0; for(let i = 0; i < hMonths.length; i++) { if(remaining <= hMonths[i]) { hMonth = i + 1; break; } remaining -= hMonths[i]; } if(hMonth === 0) { hMonth = 12; remaining = hMonths[11]; } document.getElementById('hijriResult').textContent = langData.resultPrefix + `${hYear}/${String(hMonth).padStart(2,'0')}/${String(Math.floor(remaining)).padStart(2,'0')}`; }
+        document.getElementById('convertBtn').addEventListener('click', convert);
+        window.onload = () => { document.getElementById('gDate').value = new Date().toISOString().split('T')[0]; convert(); };
+    </script>
+</body>
+</html>

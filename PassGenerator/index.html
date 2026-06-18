@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Generator - WebTools</title>
+
+    <style>
+        /* ===== RESET & GLOBAL ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* ===== زر الرجوع (في المنتصف) ===== */
+        .back-btn-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .back-btn {
+            display: inline-block;
+            text-decoration: none;
+            color: #645bff;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: #f0f0ff;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #645bff;
+            color: #fff;
+            transform: translateX(-3px);
+        }
+
+        /* ===== الحاوية ===== */
+        .container {
+            background: white;
+            padding: 35px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .sub-head {
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ===== حقل عرض كلمة المرور ===== */
+        .display {
+            margin-bottom: 20px;
+        }
+
+        .display input {
+            width: 100%;
+            padding: 16px 18px;
+            font-size: 1.2rem;
+            text-align: center;
+            border: 2px dashed #645bff;
+            border-radius: 14px;
+            background: #f7fbff;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+            color: #2c3e50;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .display input:focus {
+            border-color: #4a42d4;
+            box-shadow: 0 0 0 4px rgba(100, 91, 255, 0.1);
+        }
+
+        /* ===== الإعدادات ===== */
+        .settings {
+            text-align: left;
+            background: #f8f9fa;
+            padding: 18px 20px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            border: 1px solid #edf2f7;
+        }
+
+        .option {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            color: #34495e;
+        }
+
+        .option:last-child {
+            margin-bottom: 0;
+        }
+
+        .option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #645bff;
+            flex-shrink: 0;
+        }
+
+        .option input[type="number"] {
+            width: 70px;
+            padding: 8px 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            transition: 0.3s;
+            margin-left: 5px;
+        }
+
+        .option input[type="number"]:focus {
+            border-color: #645bff;
+            box-shadow: 0 0 0 3px rgba(100, 91, 255, 0.1);
+        }
+
+        .option .length-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .option .length-label span {
+            font-weight: 600;
+        }
+
+        /* ===== الأزرار ===== */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            color: white;
+            font-weight: 700;
+            font-size: 1.05rem;
+            transition: 0.3s;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-generate {
+            background: #645bff;
+        }
+
+        .btn-generate:hover {
+            background: #4a42d4;
+            box-shadow: 0 6px 20px rgba(100, 91, 255, 0.3);
+        }
+
+        .btn-copy {
+            background: #2ecc71;
+        }
+
+        .btn-copy:hover {
+            background: #27ae60;
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-copy:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+            .container {
+                padding: 25px 18px;
+                border-radius: 16px;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+            .sub-head {
+                font-size: 0.85rem;
+            }
+
+            .display input {
+                padding: 14px 16px;
+                font-size: 1.1rem;
+                border-radius: 12px;
+            }
+
+            .settings {
+                padding: 14px 16px;
+                border-radius: 12px;
+            }
+
+            .option {
+                font-size: 0.9rem;
+                gap: 8px;
+            }
+
+            .option input[type="checkbox"] {
+                width: 18px;
+                height: 18px;
+            }
+
+            .option input[type="number"] {
+                width: 60px;
+                padding: 6px 8px;
+                font-size: 0.95rem;
+            }
+
+            .btn {
+                padding: 14px;
+                font-size: 1rem;
+                border-radius: 12px;
+            }
+
+            .back-btn {
+                font-size: 0.9rem;
+                padding: 6px 16px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .container {
+                padding: 18px 12px;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+            .display input {
+                padding: 12px 14px;
+                font-size: 1rem;
+                border-radius: 10px;
+            }
+            .settings {
+                padding: 12px 14px;
+            }
+            .option {
+                font-size: 0.85rem;
+            }
+            .option input[type="number"] {
+                width: 55px;
+                padding: 5px 6px;
+                font-size: 0.9rem;
+            }
+            .btn {
+                padding: 12px;
+                font-size: 0.95rem;
+                border-radius: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- زر الرجوع في المنتصف -->
+    <div class="back-btn-wrapper">
+        <a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a>
+    </div>
+
+    <div class="container">
+        <h1 id="title">🔐 Password Generator</h1>
+        <p class="sub-head" id="subtitle">Generate strong, secure passwords instantly</p>
+
+        <div class="display">
+            <input type="text" id="password" readonly placeholder="Your Password">
+        </div>
+
+        <div class="settings">
+            <div class="option">
+                <span class="length-label">
+                    <span id="lengthLabel">Length:</span>
+                    <input type="number" id="length" min="4" max="30" value="12">
+                </span>
+            </div>
+            <div class="option">
+                <input type="checkbox" id="uppercase" checked>
+                <label for="uppercase" id="upperLabel">Include Uppercase (ABC...)</label>
+            </div>
+            <div class="option">
+                <input type="checkbox" id="lowercase" checked>
+                <label for="lowercase" id="lowerLabel">Include Lowercase (abc...)</label>
+            </div>
+            <div class="option">
+                <input type="checkbox" id="numbers" checked>
+                <label for="numbers" id="numbersLabel">Include Numbers (123...)</label>
+            </div>
+            <div class="option">
+                <input type="checkbox" id="symbols">
+                <label for="symbols" id="symbolsLabel">Include Symbols (!@#...)</label>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-generate" id="generate">⚡ Generate Password</button>
+            <button class="btn btn-copy" id="copy" disabled>📋 Copy Password</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== الترجمة =====
+        const lang = localStorage.getItem('lang') || 'en';
+
+        const translations = {
+            en: {
+                back: '← Back to Home',
+                title: '🔐 Password Generator',
+                subtitle: 'Generate strong, secure passwords instantly',
+                placeholder: 'Your Password',
+                lengthLabel: 'Length:',
+                upperLabel: 'Include Uppercase (ABC...)',
+                lowerLabel: 'Include Lowercase (abc...)',
+                numbersLabel: 'Include Numbers (123...)',
+                symbolsLabel: 'Include Symbols (!@#...)',
+                generateBtn: '⚡ Generate Password',
+                copyBtn: '📋 Copy Password',
+                copied: '✅ Password copied to clipboard!',
+                alertSelect: 'Please select at least one option!'
+            },
+            ar: {
+                back: '← العودة للرئيسية',
+                title: '🔐 مولد كلمات المرور',
+                subtitle: 'أنشئ كلمات مرور قوية وآمنة فوراً',
+                placeholder: 'كلمة المرور الخاصة بك',
+                lengthLabel: 'الطول:',
+                upperLabel: 'تشمل أحرفاً كبيرة (ABC...)',
+                lowerLabel: 'تشمل أحرفاً صغيرة (abc...)',
+                numbersLabel: 'تشمل أرقاماً (123...)',
+                symbolsLabel: 'تشمل رموزاً (!@#...)',
+                generateBtn: '⚡ إنشاء كلمة مرور',
+                copyBtn: '📋 نسخ كلمة المرور',
+                copied: '✅ تم نسخ كلمة المرور!',
+                alertSelect: 'الرجاء اختيار خيار واحد على الأقل!'
+            }
+        };
+
+        const t = translations[lang] || translations.en;
+
+        // تطبيق الترجمة على العناصر الثابتة
+        document.getElementById('backBtn').textContent = t.back;
+        document.getElementById('title').textContent = t.title;
+        document.getElementById('subtitle').textContent = t.subtitle;
+        document.getElementById('password').placeholder = t.placeholder;
+        document.getElementById('lengthLabel').textContent = t.lengthLabel;
+        document.getElementById('upperLabel').textContent = t.upperLabel;
+        document.getElementById('lowerLabel').textContent = t.lowerLabel;
+        document.getElementById('numbersLabel').textContent = t.numbersLabel;
+        document.getElementById('symbolsLabel').textContent = t.symbolsLabel;
+        document.getElementById('generate').textContent = t.generateBtn;
+        document.getElementById('copy').textContent = t.copyBtn;
+
+        // ===== جافا سكريبت =====
+        const passwordField = document.getElementById('password');
+        const lengthField = document.getElementById('length');
+        const generateBtn = document.getElementById('generate');
+        const copyBtn = document.getElementById('copy');
+
+        const uppercaseEl = document.getElementById('uppercase');
+        const lowercaseEl = document.getElementById('lowercase');
+        const numbersEl = document.getElementById('numbers');
+        const symbolsEl = document.getElementById('symbols');
+
+        const lists = {
+            upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+            lower: "abcdefghijklmnopqrstuvwxyz",
+            number: "0123456789",
+            symbol: "!@#$%^&*()_+[]{}|;:,.<>?"
+        };
+
+        function generatePassword() {
+            let charPool = "";
+            if (uppercaseEl.checked) charPool += lists.upper;
+            if (lowercaseEl.checked) charPool += lists.lower;
+            if (numbersEl.checked) charPool += lists.number;
+            if (symbolsEl.checked) charPool += lists.symbol;
+
+            if (charPool === "") {
+                alert(t.alertSelect);
+                passwordField.value = "";
+                copyBtn.disabled = true;
+                return;
+            }
+
+            let password = "";
+            const len = parseInt(lengthField.value) || 12;
+            for (let i = 0; i < len; i++) {
+                const randomIndex = Math.floor(Math.random() * charPool.length);
+                password += charPool.charAt(randomIndex);
+            }
+            passwordField.value = password;
+            copyBtn.disabled = false;
+        }
+
+        // توليد كلمة مرور عند التحميل
+        generatePassword();
+
+        generateBtn.addEventListener('click', generatePassword);
+
+        // عند تغيير أي إعداد، يتم التحديث تلقائياً
+        [uppercaseEl, lowercaseEl, numbersEl, symbolsEl, lengthField].forEach(el => {
+            el.addEventListener('change', generatePassword);
+        });
+
+        // زر النسخ
+        copyBtn.addEventListener('click', () => {
+            if (passwordField.value === "") return;
+            passwordField.select();
+            try {
+                document.execCommand('copy');
+                alert(t.copied);
+            } catch (e) {
+                // fallback
+                navigator.clipboard.writeText(passwordField.value).then(() => {
+                    alert(t.copied);
+                });
+            }
+            passwordField.setSelectionRange(0, 0);
+        });
+    </script>
+</body>
+</html>

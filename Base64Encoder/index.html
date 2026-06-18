@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64 Encoder / Decoder</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .back-btn-wrapper { text-align: center; margin-bottom: 20px; width: 100%; }
+        .back-btn { display: inline-block; text-decoration: none; color: #645bff; font-weight: 600; font-size: 1rem; padding: 8px 20px; border-radius: 30px; background: #f0f0ff; transition: 0.2s; }
+        .back-btn:hover { background: #645bff; color: #fff; transform: translateX(-3px); }
+        .container { background: white; padding: 35px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 700px; width: 100%; text-align: center; }
+        h1 { font-size: 2.2rem; color: #2c3e50; margin-bottom: 5px; font-weight: 700; }
+        .sub-head { color: #7f8c8d; margin-bottom: 25px; font-size: 0.95rem; line-height: 1.6; }
+        textarea { width: 100%; height: 120px; padding: 16px 18px; font-size: 16px; border: 2px solid #e0e0e0; border-radius: 14px; resize: vertical; font-family: 'Courier New', monospace; background: #fafbfc; transition: border 0.2s, box-shadow 0.2s; outline: none; line-height: 1.8; margin-bottom: 15px; }
+        textarea:focus { border-color: #645bff; box-shadow: 0 0 0 4px rgba(100,91,255,0.1); background: #fff; }
+        .btn-group { display: flex; gap: 12px; justify-content: center; margin: 20px 0; flex-wrap: wrap; }
+        .btn-group button { padding: 14px 30px; border: none; border-radius: 14px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.3s; }
+        .btn-encode { background: #645bff; color: white; }
+        .btn-encode:hover { background: #4a42d4; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(100,91,255,0.3); }
+        .btn-decode { background: #2ecc71; color: white; }
+        .btn-decode:hover { background: #27ae60; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(46,204,113,0.3); }
+        .output-label { font-weight: 600; margin-top: 15px; display: block; color: #34495e; text-align: left; }
+        #output { background: #f8f9fa; padding: 16px 18px; border-radius: 14px; word-break: break-all; min-height: 60px; border: 2px dashed #ced4da; margin-top: 5px; text-align: left; font-family: 'Courier New', monospace; }
+        @media (max-width: 600px) { .container { padding: 25px 18px; } h1 { font-size: 1.7rem; } .sub-head { font-size: 0.85rem; } textarea { padding: 14px; font-size: 16px; border-radius: 12px; } .btn-group { flex-direction: column; } .btn-group button { width: 100%; } .back-btn { font-size: 0.9rem; padding: 6px 16px; } }
+        @media (max-width: 400px) { .container { padding: 18px 12px; } h1 { font-size: 1.4rem; } }
+    </style>
+</head>
+<body>
+    <div class="back-btn-wrapper"><a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a></div>
+    <div class="container">
+        <h1 id="title">🔐 Base64 Tool</h1>
+        <p class="sub-head" id="subtitle">Encode or Decode your text</p>
+        <textarea id="inputText" placeholder="Enter your text here..."></textarea>
+        <div class="btn-group">
+            <button class="btn-encode" id="encodeBtn">🔒 Encode</button>
+            <button class="btn-decode" id="decodeBtn">🔓 Decode</button>
+        </div>
+        <span class="output-label" id="outputLabel">Result:</span>
+        <div id="output">Your result will appear here</div>
+    </div>
+    <script>
+        const lang = localStorage.getItem('lang') || 'en';
+        const t = {
+            en: { back: '← Back to Home', title: '🔐 Base64 Tool', subtitle: 'Encode or Decode your text', placeholder: 'Enter your text here...', outputLabel: 'Result:', encode: '🔒 Encode', decode: '🔓 Decode', errorEncode: 'Error: Invalid character for Base64 (use UTF-8 text)', errorDecode: 'Error: Invalid Base64 string' },
+            ar: { back: '← العودة للرئيسية', title: '🔐 أداة Base64', subtitle: 'تشفير أو فك تشفير النص', placeholder: 'أدخل النص هنا...', outputLabel: 'النتيجة:', encode: '🔒 تشفير', decode: '🔓 فك التشفير', errorEncode: 'خطأ: حرف غير صالح لـ Base64 (استخدم نص UTF-8)', errorDecode: 'خطأ: سلسلة Base64 غير صالحة' }
+        };
+        const langData = t[lang] || t.en;
+        document.getElementById('backBtn').textContent = langData.back;
+        document.getElementById('title').textContent = langData.title;
+        document.getElementById('subtitle').textContent = langData.subtitle;
+        document.getElementById('inputText').placeholder = langData.placeholder;
+        document.getElementById('outputLabel').textContent = langData.outputLabel;
+        document.getElementById('encodeBtn').textContent = langData.encode;
+        document.getElementById('decodeBtn').textContent = langData.decode;
+        const input = document.getElementById('inputText'), output = document.getElementById('output');
+        document.getElementById('encodeBtn').addEventListener('click', () => { try { output.textContent = btoa(input.value); } catch(e) { output.textContent = langData.errorEncode; } });
+        document.getElementById('decodeBtn').addEventListener('click', () => { try { output.textContent = atob(input.value); } catch(e) { output.textContent = langData.errorDecode; } });
+    </script>
+</body>
+</html>

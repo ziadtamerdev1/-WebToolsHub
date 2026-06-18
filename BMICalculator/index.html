@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Calculator - WebTools Hub</title>
+
+    <style>
+        /* ===== RESET & GLOBAL ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* ===== زر الرجوع (في المنتصف) ===== */
+        .back-btn-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .back-link {
+            display: inline-block;
+            text-decoration: none;
+            color: #645bff;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: #f0f0ff;
+            transition: 0.2s;
+        }
+
+        .back-link:hover {
+            background: #645bff;
+            color: #fff;
+            transform: translateX(-3px);
+        }
+
+        /* ===== البطاقة ===== */
+        .bmi-card {
+            background: white;
+            padding: 35px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .sub-head {
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ===== حقول الإدخال ===== */
+        .input-group {
+            text-align: left;
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #34495e;
+            font-size: 0.95rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            outline: none;
+            background: #fafbfc;
+            transition: border 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
+        }
+
+        .input-group input:focus {
+            border-color: #645bff;
+            box-shadow: 0 0 0 4px rgba(100, 91, 255, 0.1);
+            background: #fff;
+        }
+
+        .input-group input::placeholder {
+            color: #b0b0b0;
+        }
+
+        /* ===== زر الحساب ===== */
+        #calc-btn {
+            width: 100%;
+            padding: 16px;
+            background: #645bff;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: 0.3s;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+        }
+
+        #calc-btn:hover {
+            background: #4a42d4;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(100, 91, 255, 0.3);
+        }
+
+        #calc-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* ===== النتيجة ===== */
+        #result-section {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px dashed #edf2f7;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bmi-value {
+            font-size: 3.2rem;
+            font-weight: 800;
+            color: #645bff;
+            font-family: 'Courier New', monospace;
+            transition: 0.3s;
+        }
+
+        .bmi-status {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 10px 0 6px 0;
+            transition: 0.3s;
+        }
+
+        #bmi-msg {
+            color: #777;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-top: 6px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+            .bmi-card {
+                padding: 25px 18px;
+                border-radius: 16px;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+            .sub-head {
+                font-size: 0.85rem;
+            }
+
+            .input-group input {
+                padding: 16px 14px;
+                font-size: 16px;
+                border-radius: 12px;
+            }
+
+            #calc-btn {
+                padding: 16px;
+                font-size: 1rem;
+                border-radius: 12px;
+            }
+
+            .bmi-value {
+                font-size: 2.8rem;
+            }
+            .bmi-status {
+                font-size: 1.1rem;
+            }
+            #bmi-msg {
+                font-size: 0.85rem;
+            }
+
+            .back-link {
+                font-size: 0.9rem;
+                padding: 6px 16px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .bmi-card {
+                padding: 18px 12px;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+            .input-group input {
+                padding: 14px 12px;
+                font-size: 15px;
+                border-radius: 10px;
+            }
+            #calc-btn {
+                padding: 14px;
+                font-size: 0.95rem;
+                border-radius: 10px;
+            }
+            .bmi-value {
+                font-size: 2.4rem;
+            }
+            .bmi-status {
+                font-size: 1rem;
+            }
+            #bmi-msg {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- زر الرجوع في المنتصف -->
+    <div class="back-btn-wrapper">
+        <a href="../index.html" class="back-link" id="backLink">← Back</a>
+    </div>
+
+    <div class="bmi-card">
+        <h1 id="title">⚖️ BMI Calculator</h1>
+        <p class="sub-head" id="subtitle">Calculate your Body Mass Index</p>
+
+        <div class="input-group">
+            <label id="weightLabel">Weight (kg)</label>
+            <input type="number" id="weight" placeholder="e.g. 70" step="0.1">
+        </div>
+
+        <div class="input-group">
+            <label id="heightLabel">Height (cm)</label>
+            <input type="number" id="height" placeholder="e.g. 175" step="0.1">
+        </div>
+
+        <button id="calc-btn">📊 Calculate BMI</button>
+
+        <div id="result-section" style="display: none;">
+            <div class="bmi-value" id="bmi-number">24.5</div>
+            <div class="bmi-status" id="bmi-status">Normal Weight</div>
+            <p id="bmi-msg">You have a healthy body weight. Good job!</p>
+        </div>
+    </div>
+
+    <script>
+        // ===== الترجمة =====
+        const lang = localStorage.getItem('lang') || 'en';
+
+        const translations = {
+            en: {
+                back: '← Back',
+                title: '⚖️ BMI Calculator',
+                subtitle: 'Calculate your Body Mass Index',
+                weightLabel: 'Weight (kg)',
+                heightLabel: 'Height (cm)',
+                weightPlaceholder: 'e.g. 70',
+                heightPlaceholder: 'e.g. 175',
+                calcBtn: '📊 Calculate BMI',
+                // الحالات
+                underweight: 'Underweight',
+                normal: 'Normal Weight',
+                overweight: 'Overweight',
+                obese: 'Obese',
+                // الرسائل
+                msgUnderweight: 'You should eat a bit more healthy food.',
+                msgNormal: 'You are in great shape! Keep it up.',
+                msgOverweight: 'A little bit of exercise would be good.',
+                msgObese: 'Please take care of your health and diet.',
+                alert: 'Please enter valid weight and height!'
+            },
+            ar: {
+                back: '← العودة',
+                title: '⚖️ حاسبة مؤشر كتلة الجسم',
+                subtitle: 'احسب مؤشر كتلة جسمك',
+                weightLabel: 'الوزن (كجم)',
+                heightLabel: 'الطول (سم)',
+                weightPlaceholder: 'مثلاً 70',
+                heightPlaceholder: 'مثلاً 175',
+                calcBtn: '📊 احسب BMI',
+                // الحالات
+                underweight: 'نقص وزن',
+                normal: 'وزن طبيعي',
+                overweight: 'زيادة وزن',
+                obese: 'سمنة',
+                // الرسائل
+                msgUnderweight: 'يجب أن تتناول المزيد من الطعام الصحي.',
+                msgNormal: 'أنت في حالة ممتازة! استمر.',
+                msgOverweight: 'القليل من التمارين سيكون مفيداً.',
+                msgObese: 'يرجى الاهتمام بصحتك ونظامك الغذائي.',
+                alert: 'الرجاء إدخال وزن وطول صحيحين!'
+            }
+        };
+
+        const t = translations[lang] || translations.en;
+
+        // تطبيق الترجمة
+        document.getElementById('backLink').textContent = t.back;
+        document.getElementById('title').textContent = t.title;
+        document.getElementById('subtitle').textContent = t.subtitle;
+        document.getElementById('weightLabel').textContent = t.weightLabel;
+        document.getElementById('heightLabel').textContent = t.heightLabel;
+        document.getElementById('weight').placeholder = t.weightPlaceholder;
+        document.getElementById('height').placeholder = t.heightPlaceholder;
+        document.getElementById('calc-btn').textContent = t.calcBtn;
+
+        // ===== عناصر DOM =====
+        const calcBtn = document.getElementById('calc-btn');
+        const weightInput = document.getElementById('weight');
+        const heightInput = document.getElementById('height');
+        const resultSection = document.getElementById('result-section');
+        const bmiNumber = document.getElementById('bmi-number');
+        const bmiStatus = document.getElementById('bmi-status');
+        const bmiMsg = document.getElementById('bmi-msg');
+
+        // ===== دالة الحساب =====
+        function calculateBMI() {
+            const weight = parseFloat(weightInput.value);
+            const heightCm = parseFloat(heightInput.value);
+
+            if (isNaN(weight) || isNaN(heightCm) || weight <= 0 || heightCm <= 0) {
+                alert(t.alert);
+                return;
+            }
+
+            const heightM = heightCm / 100;
+            const bmi = (weight / (heightM * heightM));
+            const bmiFixed = bmi.toFixed(1);
+
+            bmiNumber.textContent = bmiFixed;
+
+            let status, color, message;
+
+            if (bmi < 18.5) {
+                status = t.underweight;
+                color = '#3498db';
+                message = t.msgUnderweight;
+            } else if (bmi < 25) {
+                status = t.normal;
+                color = '#2ecc71';
+                message = t.msgNormal;
+            } else if (bmi < 30) {
+                status = t.overweight;
+                color = '#f1c40f';
+                message = t.msgOverweight;
+            } else {
+                status = t.obese;
+                color = '#e74c3c';
+                message = t.msgObese;
+            }
+
+            bmiStatus.textContent = status;
+            bmiStatus.style.color = color;
+            bmiNumber.style.color = color;
+            bmiMsg.textContent = message;
+
+            resultSection.style.display = 'block';
+        }
+
+        // ===== الأحداث =====
+        calcBtn.addEventListener('click', calculateBMI);
+
+        // إضافة حساب بالضغط على Enter في أي حقل
+        [weightInput, heightInput].forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    calculateBMI();
+                }
+            });
+        });
+
+        // تحديث النتيجة عند تغيير القيم (اختياري)
+        // يمكن تفعيله لو حابب تحديث تلقائي
+        // [weightInput, heightInput].forEach(input => {
+        //     input.addEventListener('input', () => {
+        //         if (weightInput.value && heightInput.value) {
+        //             calculateBMI();
+        //         }
+        //     });
+        // });
+    </script>
+</body>
+</html>

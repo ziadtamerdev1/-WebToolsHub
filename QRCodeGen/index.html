@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator - WebTools</title>
+
+    <!-- مكتبة QRCode.js من CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js">
+    </script>
+
+    <style>
+        /* ===== RESET & GLOBAL ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* ===== زر الرجوع (في المنتصف) ===== */
+        .back-btn-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .back-btn {
+            display: inline-block;
+            text-decoration: none;
+            color: #645bff;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: #f0f0ff;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #645bff;
+            color: #fff;
+            transform: translateX(-3px);
+        }
+
+        /* ===== الحاوية ===== */
+        .container {
+            background: white;
+            padding: 35px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .sub-head {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ===== حقل الإدخال ===== */
+        #qr-input {
+            width: 100%;
+            padding: 16px 18px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 14px;
+            outline: none;
+            background: #fafbfc;
+            transition: border 0.2s, box-shadow 0.2s;
+            margin: 10px 0 20px 0;
+        }
+
+        #qr-input:focus {
+            border-color: #645bff;
+            box-shadow: 0 0 0 4px rgba(100, 91, 255, 0.1);
+            background: #fff;
+        }
+
+        #qr-input::placeholder {
+            color: #b0b0b0;
+        }
+
+        /* ===== حاوية الـ QR ===== */
+        #qrcode-canvas {
+            margin: 15px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            background: #ffffff;
+            border-radius: 16px;
+            border: 2px dashed #e0e0e0;
+            min-height: 220px;
+            transition: 0.3s;
+        }
+
+        #qrcode-canvas.hidden {
+            visibility: hidden;
+            min-height: 0;
+            padding: 0;
+            border: none;
+        }
+
+        #qrcode-canvas img,
+        #qrcode-canvas canvas {
+            border-radius: 8px;
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* ===== رسالة مساعدة ===== */
+        .hint {
+            color: #7f8c8d;
+            font-size: 0.85rem;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #edf2f7;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+            .container {
+                padding: 25px 18px;
+                border-radius: 16px;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+            .sub-head {
+                font-size: 0.85rem;
+            }
+
+            #qr-input {
+                padding: 16px 14px;
+                font-size: 16px;
+                border-radius: 12px;
+            }
+
+            #qrcode-canvas {
+                padding: 12px;
+                min-height: 180px;
+            }
+
+            #qrcode-canvas img,
+            #qrcode-canvas canvas {
+                max-width: 100%;
+                height: auto;
+            }
+
+            .hint {
+                font-size: 0.8rem;
+            }
+
+            .back-btn {
+                font-size: 0.9rem;
+                padding: 6px 16px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .container {
+                padding: 18px 12px;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+            #qr-input {
+                padding: 14px 12px;
+                font-size: 15px;
+                border-radius: 10px;
+            }
+            #qrcode-canvas {
+                padding: 10px;
+                min-height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- زر الرجوع في المنتصف -->
+    <div class="back-btn-wrapper">
+        <a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a>
+    </div>
+
+    <div class="container">
+        <h1 id="title">📱 QR Code Generator</h1>
+        <p class="sub-head" id="subtitle">Enter text, numbers, or a URL to generate a QR code</p>
+
+        <input type="text" id="qr-input" placeholder="Type something here...">
+
+        <div id="qrcode-canvas"></div>
+
+        <p class="hint" id="hintText">📸 Scan the code with your phone camera</p>
+    </div>
+
+    <script>
+        // ===== الترجمة =====
+        const lang = localStorage.getItem('lang') || 'en';
+
+        const translations = {
+            en: {
+                back: '← Back to Home',
+                title: '📱 QR Code Generator',
+                subtitle: 'Enter text, numbers, or a URL to generate a QR code',
+                placeholder: 'Type something here...',
+                hint: '📸 Scan the code with your phone camera'
+            },
+            ar: {
+                back: '← العودة للرئيسية',
+                title: '📱 مولد رمز QR',
+                subtitle: 'أدخل نصاً، أرقاماً، أو رابطاً لإنشاء رمز QR',
+                placeholder: 'اكتب شيئاً هنا...',
+                hint: '📸 امسح الرمز بكاميرا هاتفك'
+            }
+        };
+
+        const t = translations[lang] || translations.en;
+
+        // تطبيق الترجمة على العناصر الثابتة
+        document.getElementById('backBtn').textContent = t.back;
+        document.getElementById('title').textContent = t.title;
+        document.getElementById('subtitle').textContent = t.subtitle;
+        document.getElementById('qr-input').placeholder = t.placeholder;
+        document.getElementById('hintText').textContent = t.hint;
+
+        // ===== جافا سكريبت (وظائف QR) =====
+        const qrInput = document.getElementById('qr-input');
+        const qrCanvas = document.getElementById('qrcode-canvas');
+
+        // إنشاء كائن QRCode
+        const qrcode = new QRCode(qrCanvas, {
+            width: 220,
+            height: 220,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H // أعلى مستوى تصحيح للأخطاء
+        });
+
+        // ===== تحديث الكود عند الكتابة =====
+        qrInput.addEventListener('input', (e) => {
+            const text = e.target.value.trim();
+
+            if (text === "") {
+                qrCanvas.classList.add('hidden');
+                qrcode.clear(); // مسح الكود السابق
+            } else {
+                qrCanvas.classList.remove('hidden');
+                qrcode.makeCode(text);
+            }
+        });
+
+        // ===== توليد كود مبدئي عند التحميل =====
+        const initialText = "Welcome to WebTools!";
+        qrInput.value = initialText;
+        qrcode.makeCode(initialText);
+        qrCanvas.classList.remove('hidden');
+    </script>
+</body>
+</html>

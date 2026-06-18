@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Parser</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .back-btn-wrapper { text-align: center; margin-bottom: 20px; width: 100%; }
+        .back-btn { display: inline-block; text-decoration: none; color: #645bff; font-weight: 600; font-size: 1rem; padding: 8px 20px; border-radius: 30px; background: #f0f0ff; transition: 0.2s; }
+        .back-btn:hover { background: #645bff; color: #fff; transform: translateX(-3px); }
+        .container { background: white; padding: 35px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 800px; width: 100%; }
+        h1 { font-size: 2.2rem; color: #2c3e50; margin-bottom: 5px; font-weight: 700; text-align: center; }
+        .sub-head { color: #7f8c8d; margin-bottom: 25px; font-size: 0.95rem; text-align: center; }
+        .input-group { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+        .input-group input { flex: 1; padding: 15px; border: 2px solid #e0e0e0; border-radius: 14px; font-size: 16px; min-width: 200px; outline: none; transition: 0.2s; background: #fafbfc; }
+        .input-group input:focus { border-color: #645bff; box-shadow: 0 0 0 4px rgba(100,91,255,0.1); }
+        .input-group button { padding: 15px 30px; background: #645bff; color: white; border: none; border-radius: 14px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .input-group button:hover { background: #4a42d4; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(100,91,255,0.3); }
+        .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; background: #f8f9fa; padding: 20px; border-radius: 14px; }
+        .item { display: flex; flex-direction: column; }
+        .label { font-weight: 600; color: #7f8c8d; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .value { font-size: 1.1rem; color: #2c3e50; word-break: break-all; margin-top: 2px; font-weight: 500; }
+        @media (max-width: 600px) { .container { padding: 25px 18px; } h1 { font-size: 1.7rem; } .input-group { flex-direction: column; } .input-group button { width: 100%; } .result-grid { grid-template-columns: 1fr; } .back-btn { font-size: 0.9rem; padding: 6px 16px; } }
+        @media (max-width: 400px) { .container { padding: 18px 12px; } h1 { font-size: 1.4rem; } }
+    </style>
+</head>
+<body>
+    <div class="back-btn-wrapper"><a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a></div>
+    <div class="container">
+        <h1 id="title">🌐 URL Parser</h1>
+        <p class="sub-head" id="subtitle">Parse any URL and extract its components</p>
+        <div class="input-group">
+            <input id="urlInput" placeholder="https://example.com:8080/path?name=ziad#section" value="https://example.com:8080/path?name=ziad#section">
+            <button id="parseBtn">Parse</button>
+        </div>
+        <div class="result-grid" id="results">
+            <div class="item"><span class="label" id="lblProtocol">Protocol</span><span class="value" id="protocol">-</span></div>
+            <div class="item"><span class="label" id="lblHostname">Hostname</span><span class="value" id="hostname">-</span></div>
+            <div class="item"><span class="label" id="lblPort">Port</span><span class="value" id="port">-</span></div>
+            <div class="item"><span class="label" id="lblPath">Path</span><span class="value" id="path">-</span></div>
+            <div class="item"><span class="label" id="lblQuery">Query Params</span><span class="value" id="query">-</span></div>
+            <div class="item"><span class="label" id="lblHash">Hash</span><span class="value" id="hash">-</span></div>
+        </div>
+    </div>
+    <script>
+        const lang = localStorage.getItem('lang') || 'en';
+        const t = {
+            en: { back: '← Back to Home', title: '🌐 URL Parser', subtitle: 'Parse any URL and extract its components', placeholder: 'https://example.com:8080/path?name=ziad#section', parseBtn: 'Parse', protocol: 'Protocol', hostname: 'Hostname', port: 'Port', path: 'Path', query: 'Query Params', hash: 'Hash', defaultPort: 'Default', none: 'None', invalid: 'Invalid URL. Please enter a full URL with http:// or https://' },
+            ar: { back: '← العودة للرئيسية', title: '🌐 محلل الروابط', subtitle: 'حلل أي رابط واستخرج مكوناته', placeholder: 'https://example.com:8080/path?name=ziad#section', parseBtn: 'تحليل', protocol: 'البروتوكول', hostname: 'اسم المضيف', port: 'المنفذ', path: 'المسار', query: 'معاملات الاستعلام', hash: 'الـ Hash', defaultPort: 'افتراضي', none: 'لا يوجد', invalid: 'رابط غير صالح. يرجى إدخال رابط كامل مع http:// أو https://' }
+        };
+        const langData = t[lang] || t.en;
+        document.getElementById('backBtn').textContent = langData.back;
+        document.getElementById('title').textContent = langData.title;
+        document.getElementById('subtitle').textContent = langData.subtitle;
+        document.getElementById('urlInput').placeholder = langData.placeholder;
+        document.getElementById('parseBtn').textContent = langData.parseBtn;
+        document.getElementById('lblProtocol').textContent = langData.protocol;
+        document.getElementById('lblHostname').textContent = langData.hostname;
+        document.getElementById('lblPort').textContent = langData.port;
+        document.getElementById('lblPath').textContent = langData.path;
+        document.getElementById('lblQuery').textContent = langData.query;
+        document.getElementById('lblHash').textContent = langData.hash;
+        function parseURL() {
+            const url = document.getElementById('urlInput').value;
+            try { const u = new URL(url); document.getElementById('protocol').textContent = u.protocol; document.getElementById('hostname').textContent = u.hostname; document.getElementById('port').textContent = u.port || langData.defaultPort; document.getElementById('path').textContent = u.pathname; document.getElementById('query').textContent = u.search || langData.none; document.getElementById('hash').textContent = u.hash || langData.none; } catch(e) { alert(langData.invalid); }
+        }
+        document.getElementById('parseBtn').addEventListener('click', parseURL);
+        window.onload = parseURL;
+    </script>
+</body>
+</html>

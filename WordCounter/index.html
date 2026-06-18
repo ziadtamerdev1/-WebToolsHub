@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Counter - WebTools</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* زر الرجوع - في المنتصف */
+        .back-btn-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .back-btn {
+            display: inline-block;
+            text-decoration: none;
+            color: #645bff;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: #f0f0ff;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #645bff;
+            color: #fff;
+            transform: translateX(-3px);
+        }
+
+        .container {
+            background: white;
+            padding: 30px 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .sub-head {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 16px 18px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 14px;
+            resize: vertical;
+            font-family: inherit;
+            background: #fafbfc;
+            transition: border 0.2s;
+            line-height: 1.6;
+        }
+
+        textarea:focus {
+            border-color: #645bff;
+            outline: none;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(100, 91, 255, 0.1);
+        }
+
+        .result {
+            margin-top: 22px;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #2c3e50;
+            background: #f8f9fa;
+            padding: 16px 20px;
+            border-radius: 14px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            border: 1px solid #edf2f7;
+        }
+
+        .result span {
+            color: #645bff;
+            font-weight: 700;
+        }
+
+        .result-item {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .container { padding: 20px 16px; border-radius: 16px; }
+            h1 { font-size: 1.7rem; }
+            .sub-head { font-size: 0.9rem; }
+            textarea { height: 150px; padding: 14px; font-size: 16px; border-radius: 12px; }
+            .result { font-size: 1.1rem; padding: 14px 12px; gap: 15px; flex-direction: column; align-items: center; }
+            .back-btn { font-size: 0.9rem; padding: 6px 16px; }
+        }
+
+        @media (max-width: 400px) {
+            .container { padding: 16px 12px; }
+            h1 { font-size: 1.4rem; }
+            textarea { height: 120px; padding: 12px; font-size: 15px; }
+            .result { font-size: 1rem; padding: 12px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- زر الرجوع (في المنتصف) -->
+    <div class="back-btn-wrapper">
+        <a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a>
+    </div>
+
+    <div class="container">
+        <h1 id="title">📝 Word Counter</h1>
+        <p class="sub-head" id="subtitle">Paste or type your text below</p>
+
+        <textarea id="input" placeholder="Write or paste your text here..."></textarea>
+
+        <div class="result">
+            <span class="result-item" id="wordsLabel">📊 Words: <span id="wCount">0</span></span>
+            <span class="result-item" id="charsLabel">🔤 Characters: <span id="cCount">0</span></span>
+        </div>
+    </div>
+
+    <script>
+        // ===== الترجمة =====
+        const lang = localStorage.getItem('lang') || 'en';
+
+        const translations = {
+            en: {
+                back: '← Back to Home',
+                title: '📝 Word Counter',
+                subtitle: 'Paste or type your text below',
+                placeholder: 'Write or paste your text here...',
+                words: '📊 Words:',
+                chars: '🔤 Characters:'
+            },
+            ar: {
+                back: '← العودة للرئيسية',
+                title: '📝 عداد الكلمات',
+                subtitle: 'الصق أو اكتب النص أدناه',
+                placeholder: 'اكتب أو الصق النص هنا...',
+                words: '📊 الكلمات:',
+                chars: '🔤 الحروف:'
+            }
+        };
+
+        const t = translations[lang] || translations.en;
+
+        document.getElementById('backBtn').textContent = t.back;
+        document.getElementById('title').textContent = t.title;
+        document.getElementById('subtitle').textContent = t.subtitle;
+        document.getElementById('input').placeholder = t.placeholder;
+        document.getElementById('wordsLabel').innerHTML = `${t.words} <span id="wCount">0</span>`;
+        document.getElementById('charsLabel').innerHTML = `${t.chars} <span id="cCount">0</span>`;
+
+        // ===== جافا سكريبت =====
+        const input = document.getElementById('input');
+        const wCount = document.getElementById('wCount');
+        const cCount = document.getElementById('cCount');
+
+        input.addEventListener('input', () => {
+            const val = input.value;
+            const trimmed = val.trim();
+            cCount.textContent = val.length;
+            wCount.textContent = trimmed ? trimmed.split(/\s+/).length : 0;
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            input.dispatchEvent(new Event('input'));
+        });
+    </script>
+
+</body>
+</html>
