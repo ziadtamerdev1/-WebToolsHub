@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Clock</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .back-btn-wrapper { text-align: center; margin-bottom: 20px; width: 100%; }
+        .back-btn { display: inline-block; text-decoration: none; color: #645bff; font-weight: 600; font-size: 1rem; padding: 8px 20px; border-radius: 30px; background: #f0f0ff; transition: 0.2s; }
+        .back-btn:hover { background: #645bff; color: #fff; transform: translateX(-3px); }
+        .container { background: white; padding: 35px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 750px; width: 100%; text-align: center; }
+        h1 { font-size: 2.2rem; color: #2c3e50; margin-bottom: 5px; font-weight: 700; }
+        .sub-head { color: #7f8c8d; margin-bottom: 25px; font-size: 0.95rem; }
+        .clock-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-top: 10px; }
+        .clock-card { background: #f8f9fa; padding: 18px 12px; border-radius: 14px; border: 1px solid #edf2f7; transition: 0.2s; }
+        .clock-card:hover { border-color: #645bff; background: #f0f0ff; }
+        .clock-card .city { font-weight: 700; color: #2c3e50; font-size: 1.1rem; }
+        .clock-card .time { font-size: 1.8rem; font-weight: 700; color: #645bff; font-family: 'Courier New', monospace; margin: 6px 0; }
+        .clock-card .date { font-size: 0.85rem; color: #7f8c8d; }
+        .clock-card .offset { font-size: 0.75rem; color: #95a5a6; }
+        .current-local { background: #645bff; color: white; border-color: #645bff; }
+        .current-local .city { color: white; }
+        .current-local .time { color: white; }
+        .current-local .date { color: rgba(255,255,255,0.8); }
+        .current-local .offset { color: rgba(255,255,255,0.7); }
+        .btn-group { display: flex; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+        .btn-group button { padding: 12px 28px; border: none; border-radius: 50px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.3s; }
+        .btn-add { background: #2ecc71; color: white; }
+        .btn-add:hover { background: #27ae60; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(46,204,113,0.3); }
+        .btn-reset { background: #e74c3c; color: white; }
+        .btn-reset:hover { background: #c0392b; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(231,76,60,0.3); }
+        .add-city-row { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; justify-content: center; }
+        .add-city-row select { padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 1rem; outline: none; flex: 1; min-width: 180px; background: #fafbfc; }
+        .add-city-row select:focus { border-color: #645bff; box-shadow: 0 0 0 4px rgba(100,91,255,0.1); }
+        .add-city-row button { padding: 12px 24px; background: #645bff; color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .add-city-row button:hover { background: #4a42d4; transform: translateY(-2px); }
+        @media (max-width: 600px) { .container { padding: 25px 18px; } h1 { font-size: 1.7rem; } .clock-grid { grid-template-columns: 1fr 1fr; } .clock-card .time { font-size: 1.4rem; } .back-btn { font-size: 0.9rem; padding: 6px 16px; } }
+        @media (max-width: 400px) { .container { padding: 18px 12px; } h1 { font-size: 1.4rem; } .clock-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="back-btn-wrapper"><a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a></div>
+    <div class="container">
+        <h1 id="title">🌍 World Clock</h1>
+        <p class="sub-head" id="subtitle">Current time in cities around the world</p>
+        <div class="clock-grid" id="clockGrid"></div>
+        <div class="add-city-row">
+            <select id="citySelect">
+                <option value="Europe/London">🇬🇧 London</option>
+                <option value="Europe/Paris">🇫🇷 Paris</option>
+                <option value="Europe/Athens">🇬🇷 Athens</option>
+                <option value="Asia/Dubai">🇦🇪 Dubai</option>
+                <option value="Asia/Kolkata">🇮🇳 Mumbai</option>
+                <option value="Asia/Shanghai">🇨🇳 Shanghai</option>
+                <option value="Asia/Tokyo">🇯🇵 Tokyo</option>
+                <option value="Australia/Sydney">🇦🇺 Sydney</option>
+                <option value="America/New_York">🇺🇸 New York</option>
+                <option value="America/Chicago">🇺🇸 Chicago</option>
+                <option value="America/Denver">🇺🇸 Denver</option>
+                <option value="America/Los_Angeles">🇺🇸 Los Angeles</option>
+                <option value="America/Sao_Paulo">🇧🇷 São Paulo</option>
+                <option value="Africa/Cairo">🇪🇬 Cairo</option>
+                <option value="Africa/Johannesburg">🇿🇦 Johannesburg</option>
+                <option value="Pacific/Auckland">🇳🇿 Auckland</option>
+            </select>
+            <button id="addCityBtn">➕ Add</button>
+            <button id="resetCitiesBtn" style="background:#e74c3c;">↺ Reset</button>
+        </div>
+    </div>
+    <script>
+        const lang = localStorage.getItem('lang') || 'en';
+        const t = {
+            en: { back: '← Back to Home', title: '🌍 World Clock', subtitle: 'Current time in cities around the world', addBtn: '➕ Add', resetBtn: '↺ Reset' },
+            ar: { back: '← العودة للرئيسية', title: '🌍 ساعة عالمية', subtitle: 'الوقت الحالي في مدن حول العالم', addBtn: '➕ إضافة', resetBtn: '↺ إعادة تعيين' }
+        };
+        const langData = t[lang] || t.en;
+        document.getElementById('backBtn').textContent = langData.back;
+        document.getElementById('title').textContent = langData.title;
+        document.getElementById('subtitle').textContent = langData.subtitle;
+        document.getElementById('addCityBtn').textContent = langData.addBtn;
+        document.getElementById('resetCitiesBtn').textContent = langData.resetBtn;
+
+        const defaultCities = [
+            { name: '📍 Local', zone: Intl.DateTimeFormat().resolvedOptions().timeZone, local: true },
+            { name: '🇪🇬 Cairo', zone: 'Africa/Cairo' },
+            { name: '🇬🇧 London', zone: 'Europe/London' },
+            { name: '🇺🇸 New York', zone: 'America/New_York' },
+            { name: '🇯🇵 Tokyo', zone: 'Asia/Tokyo' },
+            { name: '🇦🇪 Dubai', zone: 'Asia/Dubai' }
+        ];
+
+        let cities = JSON.parse(localStorage.getItem('worldClockCities')) || defaultCities;
+        const clockGrid = document.getElementById('clockGrid');
+
+        function getTimeInZone(timeZone) {
+            try {
+                const now = new Date();
+                const formatter = new Intl.DateTimeFormat('en-US', {
+                    timeZone: timeZone,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true
+                });
+                const dateFormatter = new Intl.DateTimeFormat('en-US', {
+                    timeZone: timeZone,
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+                const offset = new Intl.DateTimeFormat('en-US', { timeZone: timeZone, timeZoneName: 'short' });
+                const parts = offset.formatToParts(now);
+                const tzName = parts.find(p => p.type === 'timeZoneName')?.value || '';
+                return { time: formatter.format(now), date: dateFormatter.format(now), offset: tzName };
+            } catch { return { time: '--:--:--', date: '---', offset: '' }; }
+        }
+
+        function renderClocks() {
+            clockGrid.innerHTML = '';
+            cities.forEach((city, index) => {
+                const { time, date, offset } = getTimeInZone(city.zone);
+                const card = document.createElement('div');
+                card.className = 'clock-card' + (city.local ? ' current-local' : '');
+                card.innerHTML = `
+                    <div class="city">${city.name}</div>
+                    <div class="time">${time}</div>
+                    <div class="date">${date}</div>
+                    <div class="offset">${offset}</div>
+                `;
+                if (!city.local) {
+                    const del = document.createElement('div');
+                    del.style.cssText = 'font-size:0.7rem;color:#e74c3c;cursor:pointer;margin-top:4px;';
+                    del.textContent = '✕ Remove';
+                    del.addEventListener('click', (e) => { e.stopPropagation(); removeCity(index); });
+                    card.appendChild(del);
+                }
+                clockGrid.appendChild(card);
+            });
+            localStorage.setItem('worldClockCities', JSON.stringify(cities));
+        }
+
+        function removeCity(index) {
+            if (cities[index] && !cities[index].local) {
+                cities.splice(index, 1);
+                renderClocks();
+            }
+        }
+
+        function addCity(zone) {
+            if (!zone) return;
+            if (cities.some(c => c.zone === zone)) return;
+            const option = document.querySelector(`#citySelect option[value="${zone}"]`);
+            const name = option ? option.textContent : zone;
+            cities.push({ name, zone });
+            renderClocks();
+        }
+
+        document.getElementById('addCityBtn').addEventListener('click', () => {
+            const select = document.getElementById('citySelect');
+            addCity(select.value);
+        });
+
+        document.getElementById('resetCitiesBtn').addEventListener('click', () => {
+            cities = JSON.parse(JSON.stringify(defaultCities));
+            renderClocks();
+        });
+
+        renderClocks();
+        setInterval(renderClocks, 1000);
+    </script>
+</body>
+</html>

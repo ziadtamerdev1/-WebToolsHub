@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Name Picker</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .back-btn-wrapper { text-align: center; margin-bottom: 20px; width: 100%; }
+        .back-btn { display: inline-block; text-decoration: none; color: #645bff; font-weight: 600; font-size: 1rem; padding: 8px 20px; border-radius: 30px; background: #f0f0ff; transition: 0.2s; }
+        .back-btn:hover { background: #645bff; color: #fff; transform: translateX(-3px); }
+        .container { background: white; padding: 35px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 550px; width: 100%; text-align: center; }
+        h1 { font-size: 2.2rem; color: #2c3e50; margin-bottom: 5px; font-weight: 700; }
+        .sub-head { color: #7f8c8d; margin-bottom: 25px; font-size: 0.95rem; }
+        textarea { width: 100%; min-height: 120px; padding: 16px 18px; font-size: 16px; border: 2px solid #e0e0e0; border-radius: 14px; resize: vertical; font-family: inherit; background: #fafbfc; transition: 0.2s; outline: none; line-height: 1.8; }
+        textarea:focus { border-color: #645bff; box-shadow: 0 0 0 4px rgba(100,91,255,0.1); background: #fff; }
+        .result-box { background: #645bff; color: white; padding: 30px; border-radius: 16px; margin: 20px 0; font-size: 2.5rem; font-weight: 700; min-height: 90px; display: flex; align-items: center; justify-content: center; }
+        .btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-group button { padding: 14px 28px; border: none; border-radius: 14px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.3s; flex: 1; min-width: 120px; }
+        .btn-pick { background: #2ecc71; color: white; }
+        .btn-pick:hover { background: #27ae60; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(46,204,113,0.3); }
+        .btn-reset { background: #e74c3c; color: white; }
+        .btn-reset:hover { background: #c0392b; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(231,76,60,0.3); }
+        .btn-copy { background: #3498db; color: white; }
+        .btn-copy:hover { background: #2980b9; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(52,152,219,0.3); }
+        .count { font-size: 0.85rem; color: #7f8c8d; margin-top: 10px; }
+        @media (max-width: 600px) { .container { padding: 25px 18px; } h1 { font-size: 1.7rem; } .result-box { font-size: 1.8rem; padding: 20px; } .btn-group { flex-direction: column; } .btn-group button { width: 100%; } .back-btn { font-size: 0.9rem; padding: 6px 16px; } }
+        @media (max-width: 400px) { .container { padding: 18px 12px; } h1 { font-size: 1.4rem; } .result-box { font-size: 1.5rem; padding: 16px; } }
+    </style>
+</head>
+<body>
+    <div class="back-btn-wrapper"><a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a></div>
+    <div class="container">
+        <h1 id="title">🎲 Random Name Picker</h1>
+        <p class="sub-head" id="subtitle">Enter names (one per line) and pick randomly</p>
+        <textarea id="namesInput" placeholder="Ahmed
+Mona
+Youssef
+Sara
+Khaled
+Huda"></textarea>
+        <div class="result-box" id="result">🎯 ?</div>
+        <div class="btn-group">
+            <button class="btn-pick" id="pickBtn">🎯 Pick Name</button>
+            <button class="btn-copy" id="copyBtn">📋 Copy</button>
+            <button class="btn-reset" id="resetBtn">🗑️ Clear</button>
+        </div>
+        <div class="count" id="count">📊 0 names</div>
+    </div>
+    <script>
+        const lang = localStorage.getItem('lang') || 'en';
+        const t = {
+            en: { back: '← Back to Home', title: '🎲 Random Name Picker', subtitle: 'Enter names (one per line) and pick randomly', pickBtn: '🎯 Pick Name', copyBtn: '📋 Copy', resetBtn: '🗑️ Clear', count: (n) => `📊 ${n} names`, empty: 'No names to pick from!', copied: '✅ Copied!', placeholder: 'Ahmed\nMona\nYoussef\nSara\nKhaled\nHuda', defaultResult: '🎯 ?' },
+            ar: { back: '← العودة للرئيسية', title: '🎲 اختيار اسم عشوائي', subtitle: 'أدخل الأسماء (اسم في كل سطر) واختر عشوائياً', pickBtn: '🎯 اختر اسماً', copyBtn: '📋 نسخ', resetBtn: '🗑️ مسح', count: (n) => `📊 ${n} اسم`, empty: 'لا توجد أسماء للاختيار!', copied: '✅ تم النسخ!', placeholder: 'أحمد\nمنى\nيوسف\nسارة\nخالد\nهدى', defaultResult: '🎯 ?' }
+        };
+        const langData = t[lang] || t.en;
+        document.getElementById('backBtn').textContent = langData.back;
+        document.getElementById('title').textContent = langData.title;
+        document.getElementById('subtitle').textContent = langData.subtitle;
+        document.getElementById('pickBtn').textContent = langData.pickBtn;
+        document.getElementById('copyBtn').textContent = langData.copyBtn;
+        document.getElementById('resetBtn').textContent = langData.resetBtn;
+        document.getElementById('namesInput').placeholder = langData.placeholder;
+        document.getElementById('result').textContent = langData.defaultResult;
+
+        const input = document.getElementById('namesInput');
+        const result = document.getElementById('result');
+        const countEl = document.getElementById('count');
+
+        function getNames() {
+            return input.value.split('\n').map(s => s.trim()).filter(s => s.length > 0);
+        }
+
+        function updateCount() {
+            const names = getNames();
+            countEl.textContent = langData.count(names.length);
+        }
+
+        function pickName() {
+            const names = getNames();
+            if (names.length === 0) {
+                result.textContent = '⚠️ ' + langData.empty;
+                return;
+            }
+            const pick = names[Math.floor(Math.random() * names.length)];
+            result.textContent = pick;
+            // تأثير
+            result.style.transform = 'scale(1.1)';
+            setTimeout(() => result.style.transform = 'scale(1)', 200);
+        }
+
+        function copyResult() {
+            if (result.textContent && !result.textContent.includes('?') && !result.textContent.includes('⚠️')) {
+                navigator.clipboard.writeText(result.textContent).then(() => {
+                    result.textContent = '✅ ' + langData.copied;
+                    setTimeout(() => { result.textContent = langData.defaultResult; }, 2000);
+                });
+            }
+        }
+
+        function resetAll() {
+            input.value = '';
+            result.textContent = langData.defaultResult;
+            updateCount();
+        }
+
+        input.addEventListener('input', updateCount);
+        document.getElementById('pickBtn').addEventListener('click', pickName);
+        document.getElementById('copyBtn').addEventListener('click', copyResult);
+        document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+        // تحميل مثال
+        window.onload = () => {
+            input.value = 'Ahmed\nMona\nYoussef\nSara\nKhaled\nHuda';
+            updateCount();
+        };
+    </script>
+</body>
+</html>

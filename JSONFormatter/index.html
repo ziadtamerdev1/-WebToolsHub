@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Formatter</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .back-btn-wrapper { text-align: center; margin-bottom: 20px; width: 100%; }
+        .back-btn { display: inline-block; text-decoration: none; color: #645bff; font-weight: 600; font-size: 1rem; padding: 8px 20px; border-radius: 30px; background: #f0f0ff; transition: 0.2s; }
+        .back-btn:hover { background: #645bff; color: #fff; transform: translateX(-3px); }
+        .container { background: white; padding: 35px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 750px; width: 100%; }
+        h1 { font-size: 2.2rem; color: #2c3e50; margin-bottom: 5px; font-weight: 700; text-align: center; }
+        .sub-head { color: #7f8c8d; margin-bottom: 25px; font-size: 0.95rem; text-align: center; }
+        textarea { width: 100%; min-height: 150px; padding: 16px 18px; font-size: 14px; border: 2px solid #e0e0e0; border-radius: 14px; resize: vertical; font-family: 'Courier New', monospace; background: #fafbfc; transition: 0.2s; outline: none; line-height: 1.6; margin-bottom: 12px; }
+        textarea:focus { border-color: #645bff; box-shadow: 0 0 0 4px rgba(100,91,255,0.1); background: #fff; }
+        textarea[readonly] { background: #f1f3f5; cursor: default; }
+        .btn-group { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 5px; }
+        .btn-group button { padding: 14px 28px; border: none; border-radius: 14px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.3s; flex: 1; min-width: 120px; }
+        .btn-format { background: #645bff; color: white; }
+        .btn-format:hover { background: #4a42d4; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(100,91,255,0.3); }
+        .btn-validate { background: #2ecc71; color: white; }
+        .btn-validate:hover { background: #27ae60; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(46,204,113,0.3); }
+        .btn-minify { background: #f39c12; color: white; }
+        .btn-minify:hover { background: #d68910; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(243,156,18,0.3); }
+        .btn-copy { background: #3498db; color: white; }
+        .btn-copy:hover { background: #2980b9; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(52,152,219,0.3); }
+        .status { margin-top: 10px; font-size: 0.9rem; font-weight: 500; min-height: 28px; }
+        .status.success { color: #27ae60; }
+        .status.error { color: #e74c3c; }
+        .status.info { color: #3498db; }
+        @media (max-width: 600px) { .container { padding: 25px 18px; } h1 { font-size: 1.7rem; } .btn-group { flex-direction: column; } .btn-group button { width: 100%; } .back-btn { font-size: 0.9rem; padding: 6px 16px; } }
+        @media (max-width: 400px) { .container { padding: 18px 12px; } h1 { font-size: 1.4rem; } }
+    </style>
+</head>
+<body>
+    <div class="back-btn-wrapper"><a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a></div>
+    <div class="container">
+        <h1 id="title">📋 JSON Formatter</h1>
+        <p class="sub-head" id="subtitle">Format, validate, and minify JSON data</p>
+        <textarea id="inputJSON" placeholder='{"name":"John","age":30,"city":"New York"}'></textarea>
+        <textarea id="outputJSON" readonly placeholder="Formatted JSON will appear here..."></textarea>
+        <div class="btn-group">
+            <button class="btn-format" id="formatBtn">🔄 Format</button>
+            <button class="btn-validate" id="validateBtn">✅ Validate</button>
+            <button class="btn-minify" id="minifyBtn">📦 Minify</button>
+            <button class="btn-copy" id="copyBtn">📋 Copy</button>
+        </div>
+        <div class="status" id="statusMsg">Ready</div>
+    </div>
+    <script>
+        const lang = localStorage.getItem('lang') || 'en';
+        const t = {
+            en: { back: '← Back to Home', title: '📋 JSON Formatter', subtitle: 'Format, validate, and minify JSON data', formatBtn: '🔄 Format', validateBtn: '✅ Validate', minifyBtn: '📦 Minify', copyBtn: '📋 Copy', placeholder: '{"name":"John","age":30,"city":"New York"}', ready: 'Ready', valid: '✅ Valid JSON!', invalid: '❌ Invalid JSON! Please check your syntax.', copied: '📋 Copied to clipboard!', error: 'Error: Invalid JSON' },
+            ar: { back: '← العودة للرئيسية', title: '📋 منسق JSON', subtitle: 'تنسيق، التحقق، وتصغير بيانات JSON', formatBtn: '🔄 تنسيق', validateBtn: '✅ تحقق', minifyBtn: '📦 تصغير', copyBtn: '📋 نسخ', placeholder: '{"name":"John","age":30,"city":"New York"}', ready: 'جاهز', valid: '✅ JSON صحيح!', invalid: '❌ JSON غير صحيح! يرجى التحقق من الصياغة.', copied: '📋 تم النسخ!', error: 'خطأ: JSON غير صحيح' }
+        };
+        const langData = t[lang] || t.en;
+        document.getElementById('backBtn').textContent = langData.back;
+        document.getElementById('title').textContent = langData.title;
+        document.getElementById('subtitle').textContent = langData.subtitle;
+        document.getElementById('formatBtn').textContent = langData.formatBtn;
+        document.getElementById('validateBtn').textContent = langData.validateBtn;
+        document.getElementById('minifyBtn').textContent = langData.minifyBtn;
+        document.getElementById('copyBtn').textContent = langData.copyBtn;
+        document.getElementById('inputJSON').placeholder = langData.placeholder;
+        const input = document.getElementById('inputJSON');
+        const output = document.getElementById('outputJSON');
+        const status = document.getElementById('statusMsg');
+        function setStatus(msg, type = 'info') { status.textContent = msg; status.className = 'status ' + type; }
+        function formatJSON(minify = false) {
+            try { const parsed = JSON.parse(input.value); output.value = minify ? JSON.stringify(parsed) : JSON.stringify(parsed, null, 2); setStatus(langData.valid, 'success'); } 
+            catch(e) { setStatus(langData.error, 'error'); output.value = ''; }
+        }
+        document.getElementById('formatBtn').addEventListener('click', () => formatJSON(false));
+        document.getElementById('minifyBtn').addEventListener('click', () => formatJSON(true));
+        document.getElementById('validateBtn').addEventListener('click', () => { try { JSON.parse(input.value); setStatus(langData.valid, 'success'); } catch(e) { setStatus(langData.invalid, 'error'); } });
+        document.getElementById('copyBtn').addEventListener('click', () => { if(output.value) { navigator.clipboard.writeText(output.value).then(() => { setStatus(langData.copied, 'success'); }); } });
+        window.onload = () => { input.value = '{"name":"John","age":30,"city":"New York"}'; formatJSON(false); };
+    </script>
+</body>
+</html>
