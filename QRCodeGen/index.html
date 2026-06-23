@@ -1,16 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QR Code Generator - WebTools</title>
-
-    <!-- مكتبة QRCode.js من CDN -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Advanced QR Code Generator - WebTools Hub</title>
+    <meta name="description" content="أداة متقدمة لتوليد رموز QR بجودة عالية مع إمكانية تحميل بصيغة SVG أو PNG" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js">
     </script>
-
     <style>
-        /* ===== RESET & GLOBAL ===== */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -28,13 +25,11 @@
             padding: 20px;
         }
 
-        /* ===== زر الرجوع (في المنتصف) ===== */
         .back-btn-wrapper {
             text-align: center;
             margin-bottom: 20px;
             width: 100%;
         }
-
         .back-btn {
             display: inline-block;
             text-decoration: none;
@@ -46,23 +41,20 @@
             background: #f0f0ff;
             transition: 0.2s;
         }
-
         .back-btn:hover {
             background: #645bff;
             color: #fff;
             transform: translateX(-3px);
         }
 
-        /* ===== الحاوية ===== */
         .container {
             background: white;
             padding: 35px 30px;
             border-radius: 20px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            max-width: 450px;
+            max-width: 600px;
             width: 100%;
             text-align: center;
-            transition: 0.3s;
         }
 
         h1 {
@@ -71,111 +63,210 @@
             margin-bottom: 5px;
             font-weight: 700;
         }
-
         .sub-head {
             color: #7f8c8d;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
             font-size: 0.95rem;
-            line-height: 1.6;
         }
 
         /* ===== حقل الإدخال ===== */
-        #qr-input {
-            width: 100%;
-            padding: 16px 18px;
+        .input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .input-group input {
+            flex: 1;
+            padding: 14px 18px;
             font-size: 16px;
             border: 2px solid #e0e0e0;
             border-radius: 14px;
             outline: none;
             background: #fafbfc;
-            transition: border 0.2s, box-shadow 0.2s;
-            margin: 10px 0 20px 0;
+            transition: 0.3s;
+            min-width: 150px;
         }
-
-        #qr-input:focus {
+        .input-group input:focus {
             border-color: #645bff;
             box-shadow: 0 0 0 4px rgba(100, 91, 255, 0.1);
             background: #fff;
         }
+        .input-group button {
+            padding: 14px 28px;
+            background: #645bff;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+        .input-group button:hover {
+            background: #4a42d4;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(100, 91, 255, 0.3);
+        }
 
-        #qr-input::placeholder {
-            color: #b0b0b0;
+        /* ===== الإعدادات ===== */
+        .settings-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        .settings-row label {
+            font-weight: 600;
+            color: #34495e;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .settings-row input[type="color"] {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 2px;
+            cursor: pointer;
+            background: none;
+        }
+        .settings-row input[type="number"] {
+            width: 70px;
+            padding: 8px 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            background: #fafbfc;
+        }
+        .settings-row input[type="number"]:focus {
+            border-color: #645bff;
+            box-shadow: 0 0 0 4px rgba(100, 91, 255, 0.1);
+        }
+        .settings-row select {
+            padding: 8px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            background: #fafbfc;
+            cursor: pointer;
+        }
+        .settings-row select:focus {
+            border-color: #645bff;
         }
 
         /* ===== حاوية الـ QR ===== */
-        #qrcode-canvas {
-            margin: 15px auto;
+        #qrcode-container {
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 15px;
+            margin: 20px 0;
+            padding: 20px;
             background: #ffffff;
-            border-radius: 16px;
             border: 2px dashed #e0e0e0;
-            min-height: 220px;
+            border-radius: 16px;
+            min-height: 250px;
             transition: 0.3s;
         }
-
-        #qrcode-canvas.hidden {
+        #qrcode-container.hidden {
             visibility: hidden;
             min-height: 0;
             padding: 0;
             border: none;
         }
-
-        #qrcode-canvas img,
-        #qrcode-canvas canvas {
-            border-radius: 8px;
+        #qrcode-container canvas,
+        #qrcode-container img {
             max-width: 100%;
             height: auto;
+            border-radius: 8px;
         }
 
-        /* ===== رسالة مساعدة ===== */
-        .hint {
-            color: #7f8c8d;
-            font-size: 0.85rem;
+        /* ===== أزرار التحميل ===== */
+        .download-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
             margin-top: 15px;
-            padding-top: 15px;
-            border-top: 1px solid #edf2f7;
+        }
+        .download-group button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            flex: 1;
+            min-width: 130px;
+        }
+        .btn-png {
+            background: #2ecc71;
+            color: white;
+        }
+        .btn-png:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(46, 204, 113, 0.3);
+        }
+        .btn-svg {
+            background: #f39c12;
+            color: white;
+        }
+        .btn-svg:hover {
+            background: #d68910;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(243, 156, 18, 0.3);
+        }
+        .btn-reset {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-reset:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(231, 76, 60, 0.3);
         }
 
-        /* ===== RESPONSIVE ===== */
+        .status {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #27ae60;
+            min-height: 28px;
+        }
+
         @media (max-width: 600px) {
-            body {
-                padding: 12px;
-            }
             .container {
                 padding: 25px 18px;
-                border-radius: 16px;
             }
             h1 {
                 font-size: 1.7rem;
             }
-            .sub-head {
-                font-size: 0.85rem;
+            .input-group {
+                flex-direction: column;
             }
-
-            #qr-input {
-                padding: 16px 14px;
-                font-size: 16px;
-                border-radius: 12px;
+            .input-group button {
+                width: 100%;
             }
-
-            #qrcode-canvas {
-                padding: 12px;
-                min-height: 180px;
+            .settings-row {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
             }
-
-            #qrcode-canvas img,
-            #qrcode-canvas canvas {
-                max-width: 100%;
-                height: auto;
+            .download-group {
+                flex-direction: column;
             }
-
-            .hint {
-                font-size: 0.8rem;
+            .download-group button {
+                width: 100%;
             }
-
             .back-btn {
                 font-size: 0.9rem;
                 padding: 6px 16px;
@@ -189,97 +280,273 @@
             h1 {
                 font-size: 1.4rem;
             }
-            #qr-input {
-                padding: 14px 12px;
-                font-size: 15px;
-                border-radius: 10px;
-            }
-            #qrcode-canvas {
-                padding: 10px;
-                min-height: 150px;
-            }
         }
     </style>
 </head>
 <body>
 
-    <!-- زر الرجوع في المنتصف -->
     <div class="back-btn-wrapper">
         <a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a>
     </div>
 
     <div class="container">
-        <h1 id="title">📱 QR Code Generator</h1>
-        <p class="sub-head" id="subtitle">Enter text, numbers, or a URL to generate a QR code</p>
+        <h1 id="title">📱 Advanced QR Code</h1>
+        <p class="sub-head" id="subtitle">Generate and download QR codes as SVG or PNG</p>
 
-        <input type="text" id="qr-input" placeholder="Type something here...">
+        <div class="input-group">
+            <input type="text" id="qrInput" placeholder="Enter text or URL here..." value="https://webtoolshub.com">
+            <button id="generateBtn">⚡ Generate</button>
+        </div>
 
-        <div id="qrcode-canvas"></div>
+        <div class="settings-row">
+            <label>🎨 Color: <input type="color" id="colorDark" value="#1a1a2e"></label>
+            <label>⬜ Background: <input type="color" id="colorLight" value="#ffffff"></label>
+            <label>📏 Size: <input type="number" id="sizeInput" value="250" min="100" max="600"></label>
+            <label>🔘 Level:
+                <select id="errorLevel">
+                    <option value="L">Low (L)</option>
+                    <option value="M" selected>Medium (M)</option>
+                    <option value="Q">Quartile (Q)</option>
+                    <option value="H">High (H)</option>
+                </select>
+            </label>
+        </div>
 
-        <p class="hint" id="hintText">📸 Scan the code with your phone camera</p>
+        <div id="qrcode-container"></div>
+
+        <div class="download-group">
+            <button class="btn-png" id="downloadPng">📷 Download PNG</button>
+            <button class="btn-svg" id="downloadSvg">📄 Download SVG</button>
+            <button class="btn-reset" id="resetBtn">🗑️ Reset</button>
+        </div>
+
+        <div class="status" id="statusMsg">Ready</div>
     </div>
 
     <script>
         // ===== الترجمة =====
         const lang = localStorage.getItem('lang') || 'en';
 
-        const translations = {
+        const t = {
             en: {
                 back: '← Back to Home',
-                title: '📱 QR Code Generator',
-                subtitle: 'Enter text, numbers, or a URL to generate a QR code',
-                placeholder: 'Type something here...',
-                hint: '📸 Scan the code with your phone camera'
+                title: '📱 Advanced QR Code',
+                subtitle: 'Generate and download QR codes as SVG or PNG',
+                placeholder: 'Enter text or URL here...',
+                generate: '⚡ Generate',
+                downloadPng: '📷 Download PNG',
+                downloadSvg: '📄 Download SVG',
+                reset: '🗑️ Reset',
+                ready: 'Ready',
+                empty: 'Please enter text or URL!',
+                generated: '✅ QR Code generated successfully!',
+                svgNote: 'Note: SVG quality may vary; PNG is recommended for best results.'
             },
             ar: {
                 back: '← العودة للرئيسية',
-                title: '📱 مولد رمز QR',
-                subtitle: 'أدخل نصاً، أرقاماً، أو رابطاً لإنشاء رمز QR',
-                placeholder: 'اكتب شيئاً هنا...',
-                hint: '📸 امسح الرمز بكاميرا هاتفك'
+                title: '📱 مولد QR متقدم',
+                subtitle: 'أنشئ وحمّل رموز QR بصيغة SVG أو PNG',
+                placeholder: 'أدخل نصاً أو رابطاً هنا...',
+                generate: '⚡ إنشاء',
+                downloadPng: '📷 تحميل PNG',
+                downloadSvg: '📄 تحميل SVG',
+                reset: '🗑️ إعادة تعيين',
+                ready: 'جاهز',
+                empty: 'الرجاء إدخال نص أو رابط!',
+                generated: '✅ تم إنشاء رمز QR بنجاح!',
+                svgNote: 'ملاحظة: جودة SVG قد تختلف؛ يُفضل استخدام PNG للحصول على أفضل النتائج.'
             }
         };
 
-        const t = translations[lang] || translations.en;
+        const langData = t[lang] || t.en;
 
-        // تطبيق الترجمة على العناصر الثابتة
-        document.getElementById('backBtn').textContent = t.back;
-        document.getElementById('title').textContent = t.title;
-        document.getElementById('subtitle').textContent = t.subtitle;
-        document.getElementById('qr-input').placeholder = t.placeholder;
-        document.getElementById('hintText').textContent = t.hint;
+        // تطبيق الترجمة
+        document.getElementById('backBtn').textContent = langData.back;
+        document.getElementById('title').textContent = langData.title;
+        document.getElementById('subtitle').textContent = langData.subtitle;
+        document.getElementById('qrInput').placeholder = langData.placeholder;
+        document.getElementById('generateBtn').textContent = langData.generate;
+        document.getElementById('downloadPng').textContent = langData.downloadPng;
+        document.getElementById('downloadSvg').textContent = langData.downloadSvg;
+        document.getElementById('resetBtn').textContent = langData.reset;
+        document.getElementById('statusMsg').textContent = langData.ready;
 
-        // ===== جافا سكريبت (وظائف QR) =====
-        const qrInput = document.getElementById('qr-input');
-        const qrCanvas = document.getElementById('qrcode-canvas');
+        // ===== عناصر DOM =====
+        const qrInput = document.getElementById('qrInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const qrContainer = document.getElementById('qrcode-container');
+        const colorDark = document.getElementById('colorDark');
+        const colorLight = document.getElementById('colorLight');
+        const sizeInput = document.getElementById('sizeInput');
+        const errorLevel = document.getElementById('errorLevel');
+        const downloadPng = document.getElementById('downloadPng');
+        const downloadSvg = document.getElementById('downloadSvg');
+        const resetBtn = document.getElementById('resetBtn');
+        const status = document.getElementById('statusMsg');
 
-        // إنشاء كائن QRCode
-        const qrcode = new QRCode(qrCanvas, {
-            width: 220,
-            height: 220,
-            colorDark: "#000000",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.H // أعلى مستوى تصحيح للأخطاء
-        });
+        let qrCodeInstance = null;
+        let currentText = '';
 
-        // ===== تحديث الكود عند الكتابة =====
-        qrInput.addEventListener('input', (e) => {
-            const text = e.target.value.trim();
+        // ===== دالة الحالة =====
+        function setStatus(msg, type = 'info') {
+            status.textContent = msg;
+            status.style.color = type === 'error' ? '#e74c3c' : '#27ae60';
+        }
 
-            if (text === "") {
-                qrCanvas.classList.add('hidden');
-                qrcode.clear(); // مسح الكود السابق
-            } else {
-                qrCanvas.classList.remove('hidden');
-                qrcode.makeCode(text);
+        // ===== توليد QR =====
+        function generateQR(text) {
+            if (!text || text.trim() === '') {
+                setStatus(langData.empty, 'error');
+                return;
             }
+
+            const size = parseInt(sizeInput.value) || 250;
+            const dark = colorDark.value;
+            const light = colorLight.value;
+            const level = errorLevel.value;
+
+            // تعيين مستوى التصحيح
+            const levels = { L: QRCode.CorrectLevel.L, M: QRCode.CorrectLevel.M, Q: QRCode.CorrectLevel.Q, H: QRCode.CorrectLevel.H };
+
+            qrContainer.innerHTML = '';
+            qrContainer.classList.remove('hidden');
+
+            try {
+                qrCodeInstance = new QRCode(qrContainer, {
+                    text: text,
+                    width: size,
+                    height: size,
+                    colorDark: dark,
+                    colorLight: light,
+                    correctLevel: levels[level] || QRCode.CorrectLevel.M
+                });
+                currentText = text;
+                setStatus(langData.generated, 'success');
+            } catch (e) {
+                setStatus('Error: ' + e.message, 'error');
+                qrContainer.classList.add('hidden');
+            }
+        }
+
+        // ===== حفظ كـ PNG =====
+        function downloadPNG() {
+            const canvas = qrContainer.querySelector('canvas');
+            if (!canvas) {
+                setStatus('No QR code to download!', 'error');
+                return;
+            }
+            const link = document.createElement('a');
+            link.download = 'qrcode.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            setStatus('✅ PNG downloaded!', 'success');
+        }
+
+        // ===== حفظ كـ SVG =====
+        function downloadSVG() {
+            const canvas = qrContainer.querySelector('canvas');
+            if (!canvas) {
+                setStatus('No QR code to download!', 'error');
+                return;
+            }
+
+            // استخراج بيانات QR من canvas
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            const size = canvas.width;
+
+            // استخراج لون الخلفية واللون الداكن
+            const bgColor = colorLight.value;
+            const fgColor = colorDark.value;
+
+            // بناء SVG
+            let svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+            svgContent += `<rect width="${size}" height="${size}" fill="${bgColor}" />`;
+
+            // حساب حجم الخلية (وحدة)
+            const moduleSize = 1;
+            const moduleCount = 33; // QR code standard (version 2)
+
+            // قراءة بيانات البكسل
+            const step = Math.round(size / moduleCount);
+            const padding = Math.floor((size - step * moduleCount) / 2);
+
+            for (let row = 0; row < moduleCount; row++) {
+                for (let col = 0; col < moduleCount; col++) {
+                    const px = padding + col * step;
+                    const py = padding + row * step;
+                    const idx = (py * size + px) * 4;
+                    const r = data[idx];
+                    const g = data[idx + 1];
+                    const b = data[idx + 2];
+                    const a = data[idx + 3];
+
+                    // إذا كان البكسل داكن (قريب من الأسود) والشفافية عالية
+                    if (a > 128 && (r + g + b) < 384) {
+                        svgContent += `<rect x="${px}" y="${py}" width="${step}" height="${step}" fill="${fgColor}" />`;
+                    }
+                }
+            }
+
+            svgContent += '</svg>';
+
+            // تحميل
+            const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
+            const link = document.createElement('a');
+            link.download = 'qrcode.svg';
+            link.href = URL.createObjectURL(blob);
+            link.click();
+            URL.revokeObjectURL(link.href);
+
+            setStatus('✅ SVG downloaded!', 'success');
+        }
+
+        // ===== إعادة تعيين =====
+        function resetAll() {
+            qrContainer.innerHTML = '';
+            qrContainer.classList.add('hidden');
+            qrInput.value = '';
+            currentText = '';
+            qrCodeInstance = null;
+            setStatus(langData.ready);
+        }
+
+        // ===== الأحداث =====
+        generateBtn.addEventListener('click', () => {
+            const text = qrInput.value.trim();
+            if (!text) {
+                setStatus(langData.empty, 'error');
+                return;
+            }
+            generateQR(text);
         });
 
-        // ===== توليد كود مبدئي عند التحميل =====
-        const initialText = "Welcome to WebTools!";
-        qrInput.value = initialText;
-        qrcode.makeCode(initialText);
-        qrCanvas.classList.remove('hidden');
+        downloadPng.addEventListener('click', downloadPNG);
+        downloadSvg.addEventListener('click', downloadSVG);
+        resetBtn.addEventListener('click', resetAll);
+
+        // توليد عند الضغط على Enter
+        qrInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') generateBtn.click();
+        });
+
+        // إعادة التوليد عند تغيير الإعدادات
+        [colorDark, colorLight, sizeInput, errorLevel].forEach(el => {
+            el.addEventListener('change', () => {
+                if (currentText) generateQR(currentText);
+            });
+            el.addEventListener('input', () => {
+                if (currentText) generateQR(currentText);
+            });
+        });
+
+        // ===== توليد QR افتراضي عند التحميل =====
+        window.onload = function() {
+            const defaultText = 'https://ziadtamerdev1.github.io/-WebToolsHub/';
+            qrInput.value = defaultText;
+            generateQR(defaultText);
+        };
     </script>
 </body>
 </html>

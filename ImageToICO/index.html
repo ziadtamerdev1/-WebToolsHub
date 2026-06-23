@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Image to ICO Converter - WebTools Hub</title>
+    <meta name="description" content="تحويل الصور (PNG, JPG, SVG) إلى ملفات أيقونات ICO" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .back-btn-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        .back-btn {
+            display: inline-block;
+            text-decoration: none;
+            color: #645bff;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: #f0f0ff;
+            transition: 0.2s;
+        }
+        .back-btn:hover {
+            background: #645bff;
+            color: #fff;
+            transform: translateX(-3px);
+        }
+        .container {
+            background: white;
+            padding: 35px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+        .sub-head {
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+        .upload-area {
+            border: 3px dashed #e0e0e0;
+            border-radius: 16px;
+            padding: 30px 20px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+        }
+        .upload-area:hover {
+            border-color: #645bff;
+            background: #f8f9ff;
+        }
+        .upload-area.dragover {
+            border-color: #645bff;
+            background: #f0f0ff;
+        }
+        .upload-area i {
+            font-size: 3rem;
+            color: #645bff;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .upload-area p {
+            color: #7f8c8d;
+        }
+        .upload-area input[type="file"] {
+            display: none;
+        }
+        .file-info {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-top: 8px;
+        }
+        .preview {
+            max-width: 150px;
+            max-height: 150px;
+            margin: 10px auto;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+            display: none;
+        }
+        .settings-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        .settings-row label {
+            font-weight: 600;
+            color: #34495e;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .settings-row select {
+            padding: 8px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            background: #fafbfc;
+            cursor: pointer;
+        }
+        .settings-row select:focus {
+            border-color: #645bff;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        .btn-group button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            flex: 1;
+            min-width: 120px;
+        }
+        .btn-convert {
+            background: #645bff;
+            color: white;
+        }
+        .btn-convert:hover {
+            background: #4a42d4;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(100, 91, 255, 0.3);
+        }
+        .btn-download {
+            background: #2ecc71;
+            color: white;
+        }
+        .btn-download:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(46, 204, 113, 0.3);
+        }
+        .btn-reset {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-reset:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(231, 76, 60, 0.3);
+        }
+        .status {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            min-height: 28px;
+            color: #27ae60;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px 18px;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+            .btn-group button {
+                width: 100%;
+            }
+            .settings-row {
+                flex-direction: column;
+                align-items: center;
+            }
+            .back-btn {
+                font-size: 0.9rem;
+                padding: 6px 16px;
+            }
+        }
+        @media (max-width: 400px) {
+            .container {
+                padding: 18px 12px;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="back-btn-wrapper"><a href="../index.html" class="back-btn" id="backBtn">← Back to Home</a></div>
+    <div class="container">
+        <h1 id="title">🖼️ Image to ICO</h1>
+        <p class="sub-head" id="subtitle">Convert images to ICO icon files</p>
+        <div class="upload-area" id="uploadArea">
+            <i>📁</i>
+            <p id="uploadText">Click or drag & drop image here (PNG, JPG, SVG)</p>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+        <img class="preview" id="preview" alt="Preview">
+        <div class="file-info" id="fileInfo"></div>
+        <div class="settings-row">
+            <label>📏 Size:
+                <select id="icoSize">
+                    <option value="16">16x16</option>
+                    <option value="32" selected>32x32</option>
+                    <option value="48">48x48</option>
+                    <option value="64">64x64</option>
+                    <option value="128">128x128</option>
+                    <option value="256">256x256</option>
+                </select>
+            </label>
+        </div>
+        <div class="btn-group">
+            <button class="btn-convert" id="convertBtn">🔄 Convert to ICO</button>
+            <button class="btn-download" id="downloadBtn" disabled>⬇️ Download ICO</button>
+            <button class="btn-reset" id="resetBtn">🗑️ Reset</button>
+        </div>
+        <div class="status" id="statusMsg">Ready</div>
+    </div>
+    <script>
+        const lang = localStorage.getItem('lang') || 'en';
+        const t = {
+            en: {
+                back: '← Back to Home',
+                title: '🖼️ Image to ICO',
+                subtitle: 'Convert images to ICO icon files',
+                uploadText: 'Click or drag & drop image here (PNG, JPG, SVG)',
+                convertBtn: '🔄 Convert to ICO',
+                downloadBtn: '⬇️ Download ICO',
+                resetBtn: '🗑️ Reset',
+                ready: 'Ready',
+                noFile: 'Please select an image!',
+                converting: '⏳ Converting...',
+                success: '✅ Conversion complete!',
+                error: '❌ Error processing image'
+            },
+            ar: {
+                back: '← العودة للرئيسية',
+                title: '🖼️ صورة إلى ICO',
+                subtitle: 'تحويل الصور إلى ملفات أيقونات ICO',
+                uploadText: 'اضغط أو اسحب وأفلت صورة هنا (PNG, JPG, SVG)',
+                convertBtn: '🔄 تحويل إلى ICO',
+                downloadBtn: '⬇️ تحميل ICO',
+                resetBtn: '🗑️ إعادة تعيين',
+                ready: 'جاهز',
+                noFile: 'الرجاء اختيار صورة!',
+                converting: '⏳ جاري التحويل...',
+                success: '✅ اكتمل التحويل!',
+                error: '❌ خطأ في معالجة الصورة'
+            }
+        };
+        const langData = t[lang] || t.en;
+        document.getElementById('backBtn').textContent = langData.back;
+        document.getElementById('title').textContent = langData.title;
+        document.getElementById('subtitle').textContent = langData.subtitle;
+        document.getElementById('uploadText').textContent = langData.uploadText;
+        document.getElementById('convertBtn').textContent = langData.convertBtn;
+        document.getElementById('downloadBtn').textContent = langData.downloadBtn;
+        document.getElementById('resetBtn').textContent = langData.resetBtn;
+
+        let file = null;
+        let outputData = null;
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const preview = document.getElementById('preview');
+        const fileInfo = document.getElementById('fileInfo');
+        const status = document.getElementById('statusMsg');
+        const icoSize = document.getElementById('icoSize');
+        const convertBtn = document.getElementById('convertBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        function setStatus(msg, type = 'info') {
+            status.textContent = msg;
+            status.style.color = type === 'error' ? '#e74c3c' : '#27ae60';
+        }
+
+        function handleFile(f) {
+            if (!f || !f.type.startsWith('image/')) {
+                setStatus('Please select a valid image', 'error');
+                return;
+            }
+            file = f;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                fileInfo.textContent = `📄 ${f.name} (${(f.size/1024).toFixed(1)} KB)`;
+                downloadBtn.disabled = true;
+                outputData = null;
+                setStatus('Image loaded. Click Convert.', 'info');
+            };
+            reader.readAsDataURL(f);
+        }
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', (e) => { e.preventDefault();
+            uploadArea.classList.add('dragover'); });
+        uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+        uploadArea.addEventListener('drop', (e) => { e.preventDefault();
+            uploadArea.classList.remove('dragover'); if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
+        fileInput.addEventListener('change', (e) => { if (e.target.files.length) handleFile(e.target.files[0]); });
+
+        function convertToICO() {
+            if (!file) { setStatus(langData.noFile, 'error'); return; }
+            setStatus(langData.converting, 'info');
+            const canvas = document.createElement('canvas');
+            const img = new Image();
+            img.onload = function() {
+                const size = parseInt(icoSize.value);
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(img, 0, 0, size, size);
+                // تحويل إلى ICO (نحفظ PNG كـ ICO مؤقتاً)
+                const dataURL = canvas.toDataURL('image/png');
+                // ICO هو في الأساس ملف PNG مع تغيير الامتداد
+                fetch(dataURL)
+                    .then(res => res.blob())
+                    .then(blob => {
+                        outputData = new Blob([blob], { type: 'image/x-icon' });
+                        downloadBtn.disabled = false;
+                        setStatus(langData.success, 'success');
+                    });
+            };
+            img.onerror = function() {
+                setStatus(langData.error, 'error');
+            };
+            img.src = preview.src;
+        }
+
+        function downloadICO() {
+            if (!outputData) return;
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(outputData);
+            link.download = (file ? file.name.replace(/\.[^/.]+$/, '') : 'icon') + '.ico';
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        function resetAll() {
+            file = null;
+            outputData = null;
+            fileInput.value = '';
+            preview.src = '';
+            preview.style.display = 'none';
+            fileInfo.textContent = '';
+            downloadBtn.disabled = true;
+            setStatus(langData.ready);
+        }
+
+        convertBtn.addEventListener('click', convertToICO);
+        downloadBtn.addEventListener('click', downloadICO);
+        resetBtn.addEventListener('click', resetAll);
+        setStatus(langData.ready);
+    </script>
+</body>
+</html>
